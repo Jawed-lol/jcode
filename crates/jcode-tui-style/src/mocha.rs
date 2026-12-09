@@ -11,7 +11,9 @@
 //! The table below is the source of truth; `docs/mocha-tui-redesign.md` explains
 //! the reasoning behind each choice.
 
-use super::palette::{self, ALL_ROLES, Palette, Role};
+use super::palette::{self, Palette, Role};
+#[cfg(test)]
+use super::palette::ALL_ROLES;
 
 /// Name accepted by `/theme mocha`.
 pub const THEME_NAME: &str = "mocha";

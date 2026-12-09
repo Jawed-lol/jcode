@@ -134,6 +134,20 @@ fn user_prompt_text_style() -> Style {
     Style::default().fg(user_text()).bg(user_bg())
 }
 
+/// The glyph that opens a user message row.
+///
+/// The default look carries the `N›` gutter (prompt number + marker) because it
+/// gives a long transcript visible turn boundaries. The mocha preset drops it:
+/// Claude Code leans on the full-width background alone, and the rainbow per-
+/// prompt numbering is exactly the kind of ornament the preset removes.
+fn user_prompt_prefix(prompt_num: usize) -> String {
+    if crate::tui::mocha_layout::is_mocha() {
+        String::new()
+    } else {
+        format!("{prompt_num}› ")
+    }
+}
+
 fn default_message_alignment(role: &str, centered: bool) -> ratatui::layout::Alignment {
     if centered
         && !matches!(
@@ -199,8 +213,8 @@ fn push_user_prompt_lines(
     content: &str,
     align: ratatui::layout::Alignment,
 ) {
-    let prefix_width = unicode_width::UnicodeWidthStr::width(prompt_num.to_string().as_str())
-        + unicode_width::UnicodeWidthStr::width("› ");
+    let prefix = user_prompt_prefix(prompt_num);
+    let prefix_width = unicode_width::UnicodeWidthStr::width(prefix.as_str());
     // Callers supply already projected user-facing content.
     let normalized = content.replace("\r\n", "\n").replace('\r', "\n");
     for (line_idx, content_line) in normalized.split('\n').enumerate() {
@@ -213,7 +227,9 @@ fn push_user_prompt_lines(
             user_line_indices.push(rendered_line_idx);
         }
 
-        let prefix_spans = if is_first_line {
+        let mut spans = if prefix_width == 0 {
+            Vec::new()
+        } else if is_first_line {
             vec![
                 Span::styled(
                     format!("{}", prompt_num),
@@ -227,7 +243,6 @@ fn push_user_prompt_lines(
                 user_prompt_accent_style(),
             )]
         };
-        let mut spans = prefix_spans;
         spans.push(Span::styled(
             content_line.to_string(),
             user_prompt_text_style(),

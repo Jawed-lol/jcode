@@ -335,7 +335,13 @@ pub(super) fn input_prompt(app: &dyn TuiState) -> (&'static str, Color) {
 
 pub(crate) fn input_prompt_len(app: &dyn TuiState, next_prompt: usize) -> usize {
     let (prompt_char, _) = input_prompt(app);
-    next_prompt.to_string().chars().count() + prompt_char.chars().count()
+    if crate::tui::mocha_layout::is_mocha() {
+        // Mocha's gutter drops the prompt number, so only the caret glyph
+        // reserves width. Continuation rows indent by the same amount.
+        prompt_char.chars().count()
+    } else {
+        next_prompt.to_string().chars().count() + prompt_char.chars().count()
+    }
 }
 
 pub(crate) fn next_input_prompt_number(app: &dyn TuiState) -> usize {
@@ -2055,6 +2061,29 @@ fn wrap_input_text_with_images<'a>(
     )
 }
 
+/// The `N>` gutter the composer shows in front of the first row.
+///
+/// The default look keeps the prompt number (turn boundary) plus the caret
+/// glyph. Under the mocha preset the number is dropped, matching the transcript
+/// gutter: one accent glyph instead of a rainbow number + glyph.
+fn composer_prefix_spans<'a>(
+    num_str: &str,
+    prompt_char: &'a str,
+    caret_color: Color,
+) -> Vec<Span<'a>> {
+    if crate::tui::mocha_layout::is_mocha() {
+        vec![Span::styled(prompt_char.to_string(), Style::default().fg(caret_color))]
+    } else {
+        vec![
+            Span::styled(
+                num_str.to_string(),
+                Style::default().fg(rainbow_prompt_color(0)),
+            ),
+            Span::styled(prompt_char.to_string(), Style::default().fg(caret_color)),
+        ]
+    }
+}
+
 /// Like [`wrap_input_text_with_images`], with an optional live voice
 /// transcript appended as ghost text. The ghost wraps with the input but is
 /// never editable, so the cursor stays at its real position.
@@ -2115,11 +2144,7 @@ fn wrap_input_text_with_ghost<'a>(
         }
 
         let mut spans = if idx == 0 {
-            let num_color = rainbow_prompt_color(0);
-            vec![
-                Span::styled(num_str.to_string(), Style::default().fg(num_color)),
-                Span::styled(prompt_char.to_string(), Style::default().fg(caret_color)),
-            ]
+            composer_prefix_spans(num_str, prompt_char, caret_color)
         } else {
             vec![Span::raw(" ".repeat(prompt_len))]
         };

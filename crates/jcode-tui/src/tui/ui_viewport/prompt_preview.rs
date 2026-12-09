@@ -48,6 +48,29 @@ pub(crate) fn prompt_preview_lines(
     lines
 }
 
+/// One row of the pinned prompt preview: optional `number` gutter, marker,
+/// then the text. Mocha renders the number away but keeps the marker, so the
+/// preview matches the transcript's own gutter.
+fn prompt_preview_row(
+    number: &str,
+    prefix: usize,
+    style: Style,
+    text: &str,
+) -> Line<'static> {
+    if crate::tui::mocha_layout::is_mocha() {
+        Line::from(vec![
+            Span::styled(" ".repeat(prefix), style),
+            Span::styled(text.to_string(), style.fg(user_text())),
+        ])
+    } else {
+        Line::from(vec![
+            Span::styled(number.to_string(), style.fg(dim_color())),
+            Span::styled("› ", style.fg(user_color())),
+            Span::styled(text.to_string(), style.fg(user_text())),
+        ])
+    }
+}
+
 fn prompt_preview_lines_uncached(
     number: usize,
     text: &str,
@@ -60,7 +83,12 @@ fn prompt_preview_lines_uncached(
         return Vec::new();
     }
     let number = number.to_string();
-    let prefix = number.len() + 2;
+    // Mocha drops the prompt-number gutter, so its prefix is just the marker.
+    let prefix = if crate::tui::mocha_layout::is_mocha() {
+        2
+    } else {
+        number.len() + 2
+    };
     let content_width = usize::from(width).saturating_sub(prefix + 2);
     let style = Style::default().dim().bg(user_bg());
     let mut lines = Vec::with_capacity(2);
@@ -94,22 +122,15 @@ fn prompt_preview_lines_uncached(
     } else {
         (text, None)
     };
-    lines.push(
-        Line::from(vec![
-            Span::styled(number, style.fg(dim_color())),
-            Span::styled("› ", style.fg(user_color())),
-            Span::styled(head, style.fg(user_text())),
-        ])
-        .alignment(align),
-    );
+    lines.push(prompt_preview_row(number.as_str(), prefix, style, head.as_str()).alignment(align));
     if let Some(tail) = tail {
-        lines.push(
-            Line::from(vec![
-                Span::styled(" ".repeat(prefix), style),
-                Span::styled(tail, style.fg(user_text())),
-            ])
-            .alignment(align),
-        );
+        lines.push(prompt_preview_row(
+            "",
+            prefix,
+            style,
+            tail.as_str(),
+        )
+        .alignment(align));
     }
     lines
         .into_iter()
