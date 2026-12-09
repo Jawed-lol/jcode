@@ -14,9 +14,10 @@ const USAGE: &str = "Usage:\n  \
     /theme reset      Return to jcode's default palette";
 
 /// Presets registered for `/theme`.
-const PRESETS: &[(&str, &str)] = &[
-    ("mocha", "Catppuccin Mocha: warm dark surfaces, peach accent"),
-];
+const PRESETS: &[(&str, &str)] = &[(
+    "mocha",
+    "Catppuccin Mocha: warm dark surfaces, peach accent",
+)];
 
 pub(super) fn handle_theme_command(app: &mut App, trimmed: &str) -> bool {
     let Some(rest) = trimmed
@@ -43,7 +44,11 @@ pub(super) fn handle_theme_command(app: &mut App, trimmed: &str) -> bool {
 
 /// The configured preset name, normalized to how it is written in config.
 fn active_preset() -> String {
-    crate::config::config().display.theme_palette.trim().to_string()
+    crate::config::config()
+        .display
+        .theme_palette
+        .trim()
+        .to_string()
 }
 
 fn show_current(app: &mut App) {
@@ -54,7 +59,10 @@ fn show_current(app: &mut App) {
         vec![format!("Active preset: {active}.")]
     };
     lines.push(String::new());
-    lines.push("Presets change every color at once and your [display.colors] overrides still win.".to_string());
+    lines.push(
+        "Presets change every color at once and your [display.colors] overrides still win."
+            .to_string(),
+    );
     lines.push("Run /theme list to see the presets, /colors to tune individual roles.".to_string());
     app.push_display_message(DisplayMessage::system(lines.join("\n")));
 }

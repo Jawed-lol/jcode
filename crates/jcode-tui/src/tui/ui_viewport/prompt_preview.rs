@@ -51,12 +51,7 @@ pub(crate) fn prompt_preview_lines(
 /// One row of the pinned prompt preview: optional `number` gutter, marker,
 /// then the text. Mocha renders the number away but keeps the marker, so the
 /// preview matches the transcript's own gutter.
-fn prompt_preview_row(
-    number: &str,
-    prefix: usize,
-    style: Style,
-    text: &str,
-) -> Line<'static> {
+fn prompt_preview_row(number: &str, prefix: usize, style: Style, text: &str) -> Line<'static> {
     if crate::tui::mocha_layout::is_mocha() {
         Line::from(vec![
             Span::styled(" ".repeat(prefix), style),
@@ -124,13 +119,7 @@ fn prompt_preview_lines_uncached(
     };
     lines.push(prompt_preview_row(number.as_str(), prefix, style, head.as_str()).alignment(align));
     if let Some(tail) = tail {
-        lines.push(prompt_preview_row(
-            "",
-            prefix,
-            style,
-            tail.as_str(),
-        )
-        .alignment(align));
+        lines.push(prompt_preview_row("", prefix, style, tail.as_str()).alignment(align));
     }
     lines
         .into_iter()

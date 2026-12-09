@@ -10,8 +10,8 @@
 
 use super::dim_color;
 use crate::tui::TuiState;
-use jcode_tui_style::theme::accent_color;
 use crate::tui::color_support::rgb;
+use jcode_tui_style::theme::accent_color;
 use ratatui::{prelude::*, widgets::Paragraph};
 
 const GAP: u16 = 1;
@@ -467,7 +467,44 @@ fn import_two_column_lines(prompt: &crate::tui::LoginImportPrompt) -> Vec<Line<'
     out
 }
 
-/// Welcome title line, rendered above the phase body.
+/// The mocha launch banner that sits above the welcome title: the jcode
+/// wordmark, one dim session-fact line, then a hairline rule. This replaces the
+/// persistent 9-line header stack with a compact identity block, and only under
+/// the opt-in mocha preset; the default path renders no banner at all.
+fn mocha_banner_lines(model: Option<&str>, cwd: Option<&str>, width: usize) -> Vec<Line<'static>> {
+    let accent = accent_color();
+    let mut lines: Vec<Line<'static>> = Vec::new();
+    // Half-block caps bracket the wordmark, which reads as a wordmark rather
+    // than as body text without spending a row on an ASCII logo.
+    lines.push(
+        Line::from(Span::styled(
+            "▐ jcode ▌".to_string(),
+            Style::default().fg(accent).bold(),
+        ))
+        .alignment(Alignment::Left),
+    );
+    let mut facts: Vec<&str> = Vec::new();
+    facts.extend(model);
+    facts.extend(cwd);
+    let fact_line = facts.join("  ·  ");
+    lines.push(
+        jcode_tui_render::truncate_line_with_ellipsis_to_width(
+            &Line::from(Span::styled(fact_line, Style::default().fg(dim_color()))),
+            width,
+        )
+        .alignment(Alignment::Left),
+    );
+    let rule = "─".repeat(width.max(1));
+    lines.push(
+        jcode_tui_render::truncate_line_with_ellipsis_to_width(
+            &Line::from(Span::styled(rule, Style::default().fg(dim_color()))),
+            width,
+        )
+        .alignment(Alignment::Left),
+    );
+    lines
+}
+
 fn welcome_title_line() -> Line<'static> {
     Line::from(Span::styled(
         "Welcome to jcode onboarding",
@@ -772,12 +809,32 @@ pub(super) fn draw_onboarding_welcome(frame: &mut Frame, app: &dyn TuiState, are
     const TITLE_H: u16 = 1;
     const HINT_H: u16 = 1;
 
+    // Mocha's launch banner sits above the title block. It is built here so the
+    // height math below accounts for it, and rendered as part of the title block
+    // so a short area drops it with the rest of the chrome instead of clipping.
+    let banner = if crate::tui::mocha_layout::is_mocha() {
+        let model =
+            super::header::header_model_display_name(&app.provider_model(), &app.provider_name());
+        let cwd = app
+            .working_dir()
+            .as_deref()
+            .map(super::header::abbreviate_home);
+        mocha_banner_lines(
+            Some(model.as_str()),
+            cwd.as_deref(),
+            usize::from(area.width).saturating_sub(1),
+        )
+    } else {
+        Vec::new()
+    };
+    let banner_h = banner.len() as u16;
+
     // The title/hint block is dropped first when the area is short so the
     // phase body (the actionable part) always fits.
-    let show_title_block = area.height > TITLE_H + HINT_H + body_h + GAP;
+    let show_title_block = area.height > TITLE_H + HINT_H + banner_h + body_h + GAP;
 
     let used = if show_title_block {
-        TITLE_H + HINT_H + GAP + body_h
+        TITLE_H + HINT_H + banner_h + GAP + body_h
     } else {
         body_h
     };
@@ -785,6 +842,9 @@ pub(super) fn draw_onboarding_welcome(frame: &mut Frame, app: &dyn TuiState, are
 
     let mut constraints = vec![Constraint::Length(pad_top)];
     if show_title_block {
+        if !banner.is_empty() {
+            constraints.push(Constraint::Length(banner_h));
+        }
         constraints.push(Constraint::Length(TITLE_H));
         constraints.push(Constraint::Length(HINT_H));
         constraints.push(Constraint::Length(GAP));
@@ -800,6 +860,10 @@ pub(super) fn draw_onboarding_welcome(frame: &mut Frame, app: &dyn TuiState, are
     // chunks[0] = top pad, then optional title/hint/gap, then body.
     let mut idx = 1;
     if show_title_block {
+        if !banner.is_empty() {
+            frame.render_widget(Paragraph::new(banner), chunks[idx]);
+            idx += 1;
+        }
         frame.render_widget(
             Paragraph::new(welcome_title_line()).alignment(Alignment::Center),
             chunks[idx],

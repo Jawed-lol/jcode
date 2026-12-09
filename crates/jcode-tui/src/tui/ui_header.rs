@@ -390,7 +390,8 @@ fn prettify_model_id(model: &str) -> String {
 
 /// Final display name for the header model line: curated pretty names first
 /// (Claude 4.5 Opus, GPT-5.2 Codex), generic title-cased prettification otherwise.
-fn header_model_display_name(model: &str, provider_name: &str) -> String {
+/// Pretty model label shared with the mocha launch banner.
+pub(crate) fn header_model_display_name(model: &str, provider_name: &str) -> String {
     let raw = model.trim();
 
     // Claude family ids ("claude-opus-4-6", "claude-3-5-sonnet-latest",
@@ -594,7 +595,8 @@ fn header_provider_label(
     }
 }
 
-fn abbreviate_home(path: &str) -> String {
+/// Home-abbreviated display path, shared with the mocha launch banner.
+pub(crate) fn abbreviate_home(path: &str) -> String {
     if let Some(home) = dirs::home_dir() {
         let home_str = home.display().to_string();
         if path == home_str {
