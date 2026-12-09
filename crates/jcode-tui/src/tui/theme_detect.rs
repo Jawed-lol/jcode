@@ -109,6 +109,7 @@ pub fn init_theme_mode_for_resume(inherited_theme: Option<&str>) -> ThemeMode {
 pub fn init_palette() {
     let palette = active_palette();
     jcode_tui_style::set_palette(palette);
+    crate::tui::mocha_layout::refresh_active_preset();
 }
 
 /// The palette the TUI should render with: `[display.colors]` overrides layered

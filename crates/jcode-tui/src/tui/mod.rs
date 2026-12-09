@@ -58,6 +58,7 @@ mod layout_utils;
 pub mod login_picker;
 pub mod markdown;
 mod memory_profile;
+pub(crate) mod mocha_layout;
 pub mod mermaid;
 pub mod permissions {
     pub use jcode_tui_permissions::*;
