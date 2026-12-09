@@ -8,9 +8,10 @@
 use super::{App, DisplayMessage};
 
 const USAGE: &str = "Usage:\n  \
-    /theme            Show the active preset\n  \
+    /theme            Apply the recommended preset (mocha)\n  \
     /theme <preset>   Apply a palette preset (e.g. mocha)\n  \
     /theme list       List the available presets\n  \
+    /theme status     Show the active preset\n  \
     /theme reset      Return to jcode's default palette";
 
 /// Presets registered for `/theme`.
@@ -34,12 +35,28 @@ pub(super) fn handle_theme_command(app: &mut App, trimmed: &str) -> bool {
 
     let mut words = rest.split_whitespace();
     match words.next() {
-        None => show_current(app),
+        None => set_theme_palette(app, jcode_tui_style::MOCHA_THEME_NAME),
         Some("list") | Some("ls") => list_presets(app),
+        Some("status") | Some("current") => show_current(app),
         Some("reset") => set_theme_palette(app, ""),
         Some(preset) => set_theme_palette(app, preset),
     }
     true
+}
+
+/// Report the active preset. Bare `/theme` applies the recommended preset rather
+/// than reporting it, because that is what the person typing it wants.
+fn show_current(app: &mut App) {
+    let active = active_preset();
+    let wording = if active.is_empty() {
+        "default (jcode's built-in palette)".to_string()
+    } else {
+        active
+    };
+    app.push_display_message(DisplayMessage::system(format!(
+        "Active preset: {wording}.\n\n/theme list shows the presets, /theme <name> applies one, \
+         /theme reset goes back."
+    )));
 }
 
 /// The configured preset name, normalized to how it is written in config.
@@ -49,22 +66,6 @@ fn active_preset() -> String {
         .theme_palette
         .trim()
         .to_string()
-}
-
-fn show_current(app: &mut App) {
-    let active = active_preset();
-    let mut lines = if active.is_empty() {
-        vec!["Active preset: default (jcode's built-in palette).".to_string()]
-    } else {
-        vec![format!("Active preset: {active}.")]
-    };
-    lines.push(String::new());
-    lines.push(
-        "Presets change every color at once and your [display.colors] overrides still win."
-            .to_string(),
-    );
-    lines.push("Run /theme list to see the presets, /colors to tune individual roles.".to_string());
-    app.push_display_message(DisplayMessage::system(lines.join("\n")));
 }
 
 fn list_presets(app: &mut App) {
