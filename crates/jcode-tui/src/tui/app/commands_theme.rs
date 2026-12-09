@@ -73,7 +73,9 @@ fn set_theme_palette(app: &mut App, preset: &str) {
     let normalized = preset.trim().to_ascii_lowercase();
     if !normalized.is_empty() && !known_preset(&normalized) {
         app.push_display_message(DisplayMessage::error(format!(
-            "Unknown preset '{preset}'. Run /theme list to see what is available."
+            "Unknown preset '{preset}'.
+
+{USAGE}"
         )));
         return;
     }
