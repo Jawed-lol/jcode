@@ -860,35 +860,36 @@ enum TodoCardPayload {
 }
 
 // Todo cards sit directly on the terminal background, so the global
-// `dim_color()` (RGB 80) is too faint for meaningful metadata. Keep a compact
-// semantic palette here: cool colors describe structure/state, while amber is
-// reserved for priority and blocked work.
+// metadata colors must stay legible at small sizes. Map the compact semantic
+// palette onto the configured roles: cool roles describe structure/state,
+// while amber is reserved for priority and blocked work, so a preset restyles
+// the whole card without any of this logic moving.
 fn todo_group_color() -> Color {
-    rgb(190, 165, 235)
+    accent_color()
 }
 
 fn todo_label_color() -> Color {
-    rgb(145, 155, 175)
+    dim_color()
 }
 
 fn todo_meta_color() -> Color {
-    rgb(155, 165, 180)
+    dim_color()
 }
 
 fn todo_score_color() -> Color {
-    rgb(105, 205, 165)
+    asap_color()
 }
 
 fn todo_warning_color() -> Color {
-    rgb(225, 180, 80)
+    warning_color()
 }
 
 fn todo_failure_color() -> Color {
-    rgb(225, 105, 105)
+    error_color()
 }
 
 fn todo_confidence_color() -> Color {
-    rgb(135, 155, 180)
+    file_link_color()
 }
 
 // Cache data only: time-sensitive blocker policy and width/style rendering
@@ -2463,25 +2464,25 @@ fn todo_card_item_spans(todo: &crate::todo::TodoItem, with_confidence: bool) -> 
     let blocked = crate::todo::is_incomplete_todo(todo) && !todo.blocked_by.is_empty();
     let is_completely_blocked = crate::todo::todo_requires_user_auth(todo);
     let (glyph, glyph_color) = if is_completely_blocked {
-        ("✋", rgb(225, 165, 90))
+        ("✋", warning_color())
     } else if blocked {
-        ("⊘", rgb(225, 165, 90))
+        ("⊘", warning_color())
     } else {
         match todo.status.as_str() {
-            "completed" => ("✓", rgb(105, 190, 125)),
+            "completed" => ("✓", success_color()),
             "in_progress" if todo.assigned_to.as_deref() == Some("@self") => {
-                ("●", rgb(255, 200, 100))
+                ("●", warning_color())
             }
             "in_progress" => ("●", asap_color()),
-            "cancelled" => ("✗", rgb(190, 105, 115)),
-            _ => ("○", rgb(135, 145, 160)),
+            "cancelled" => ("✗", error_color()),
+            _ => ("○", dim_color()),
         }
     };
     let text_color = match todo.status.as_str() {
-        "completed" => rgb(135, 150, 145),
-        "cancelled" => rgb(145, 130, 135),
-        "in_progress" => rgb(170, 190, 220),
-        _ => rgb(155, 170, 195),
+        "completed" => dim_color(),
+        "cancelled" => dim_color(),
+        "in_progress" => ai_text(),
+        _ => ai_text(),
     };
     let mut spans = vec![
         Span::raw("  "),
@@ -3004,7 +3005,7 @@ pub(crate) fn render_background_task_message(
             width as usize
         };
         let mut header = Line::from(vec![
-            Span::styled("  ✓ ", Style::default().fg(rgb(120, 210, 140))),
+            Span::styled("  ✓ ", Style::default().fg(success_color())),
             Span::styled(
                 tools_ui::resolve_display_tool_name(&parsed.tool_name).to_string(),
                 Style::default().fg(tool_color()),
@@ -3030,7 +3031,7 @@ pub(crate) fn render_background_task_message(
     }
     if parsed.status.starts_with('✗') {
         let muted = Style::default().fg(dim_color());
-        let failure = Style::default().fg(rgb(220, 100, 100));
+        let failure = Style::default().fg(error_color());
         let block_width = if centered {
             super::centered_content_block_width(width, 96)
         } else {
@@ -3114,9 +3115,9 @@ pub(crate) fn render_background_task_message(
             } else {
                 format!("✓ bg {} completed · {}", task_label, parsed.task_id)
             },
-            rgb(100, 180, 100),
-            rgb(120, 210, 140),
-            rgb(214, 240, 220),
+            success_color(),
+            success_color(),
+            ai_text(),
         )
     } else if parsed.status.starts_with('✗') {
         (
@@ -3125,9 +3126,9 @@ pub(crate) fn render_background_task_message(
             } else {
                 format!("✗ bg {} failed · {}", task_label, parsed.task_id)
             },
-            rgb(220, 100, 100),
-            rgb(255, 150, 150),
-            rgb(255, 225, 225),
+            error_color(),
+            error_color(),
+            user_text(),
         )
     } else {
         (
@@ -3136,9 +3137,9 @@ pub(crate) fn render_background_task_message(
             } else {
                 format!("◌ bg {} running · {}", task_label, parsed.task_id)
             },
-            rgb(255, 193, 94),
-            rgb(255, 214, 120),
-            rgb(255, 241, 214),
+            warning_color(),
+            warning_color(),
+            system_message_color(),
         )
     };
 
@@ -4530,9 +4531,9 @@ fn tool_output_token_badge(content: &str) -> ToolOutputTokenBadge {
 
 fn token_badge_for_count(tokens: usize) -> ToolOutputTokenBadge {
     let color = match crate::util::approx_tool_output_token_severity(tokens) {
-        crate::util::ApproxTokenSeverity::Normal => rgb(118, 118, 118),
-        crate::util::ApproxTokenSeverity::Warning => rgb(214, 184, 92),
-        crate::util::ApproxTokenSeverity::Danger => rgb(224, 118, 118),
+        crate::util::ApproxTokenSeverity::Normal => dim_color(),
+        crate::util::ApproxTokenSeverity::Warning => warning_color(),
+        crate::util::ApproxTokenSeverity::Danger => error_color(),
     };
     ToolOutputTokenBadge {
         label: crate::util::format_approx_token_count(tokens),

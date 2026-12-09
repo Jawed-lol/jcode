@@ -76,7 +76,7 @@ pub(crate) fn render_tool_message(
             .or_else(|| tc.input.get("tag").and_then(|v| v.as_str()))
             .unwrap_or("fact");
         let title = format!("🧠 saved ({}) · {}", category, token_badge.label.as_str());
-        let border_style = Style::default().fg(rgb(255, 200, 100));
+        let border_style = Style::default().fg(warning_color());
         let text_style = Style::default().fg(dim_color());
         let max_box = (width.saturating_sub(4) as usize).min(72);
         let inner_width = max_box.saturating_sub(4);
@@ -102,7 +102,7 @@ pub(crate) fn render_tool_message(
     }
 
     if tools_ui::is_memory_recall_tool(tc) && !tools_ui::tool_output_looks_failed(&msg.content) {
-        let border_style = Style::default().fg(rgb(150, 180, 255));
+        let border_style = Style::default().fg(info_color());
         let text_style = Style::default().fg(dim_color());
 
         let mut entries: Vec<(String, String)> = Vec::new();
@@ -161,11 +161,11 @@ pub(crate) fn render_tool_message(
         .unwrap_or(false);
 
     let (icon, icon_color) = if is_partial_batch {
-        ("⚠", rgb(214, 184, 92))
+        ("⚠", warning_color())
     } else if is_error {
-        ("✗", rgb(220, 100, 100))
+        ("✗", error_color())
     } else {
-        ("✓", rgb(100, 180, 100))
+        ("✓", success_color())
     };
 
     let is_edit_tool = tools_ui::is_edit_tool_name(&tc.name);
@@ -424,9 +424,9 @@ pub(crate) fn render_tool_message(
                 })
             });
             let (sub_icon, sub_icon_color) = if sub_errored {
-                ("✗", rgb(220, 100, 100))
+                ("✗", error_color())
             } else {
-                ("✓", rgb(100, 180, 100))
+                ("✓", success_color())
             };
 
             lines.push(tools_ui::render_batch_subcall_line(
