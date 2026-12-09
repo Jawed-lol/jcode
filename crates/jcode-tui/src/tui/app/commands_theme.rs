@@ -125,7 +125,7 @@ fn apply_preset(preset: &str) -> anyhow::Result<()> {
     config.display.theme_palette = preset.to_string();
     if preset.is_empty() {
         // Reset: put the user's own colors back and forget the stash.
-        config.display.colors = config.display.palette_before_preset.take();
+        config.display.colors = std::mem::take(&mut config.display.palette_before_preset);
     } else if !previous.is_empty() {
         config.display.palette_before_preset = previous;
     }

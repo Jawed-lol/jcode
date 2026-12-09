@@ -1,7 +1,6 @@
 use super::{
-    accent_color, ai_color, ai_text, asap_color, clear_area, dim_color, get_grouped_changelog,
-    header_icon_color, header_name_color, header_session_color, pending_color, queued_color,
-    record_chat_overlay_copy_snapshot, rgb, tool_color, user_bg, user_color, user_text,
+    accent_color, clear_area, dim_color, get_grouped_changelog, record_chat_overlay_copy_snapshot,
+    rgb,
 };
 use crate::tui::TuiState;
 use crate::tui::info_widget::WidgetPlacement;
@@ -859,22 +858,39 @@ fn render_overlay_box(frame: &mut Frame, area: Rect, title: &str, color: Color) 
     frame.render_widget(block, area);
 }
 
+/// The colors actually painted in the last frame.
+///
+/// Role accessors (`accent_color()`, ...) deliberately return each role's
+/// *default* rgb, because the configured palette is substituted onto the buffer
+/// once per frame in `theme_mode::adapt_buffer_for_display`. Reporting those
+/// accessors would describe the built-in look, not what the user sees, so this
+/// reads the installed palette instead and falls back to the role defaults.
 pub(super) fn debug_palette_json() -> Option<serde_json::Value> {
+    let palette = jcode_tui_style::palette();
+    let role = |r: jcode_tui_style::Role| {
+        if palette.is_overridden(r) {
+            Some([palette.rgb(r).0, palette.rgb(r).1, palette.rgb(r).2])
+        } else {
+            let (red, green, blue) = r.default_rgb();
+            Some([red, green, blue])
+        }
+    };
+    use jcode_tui_style::Role;
     Some(serde_json::json!({
-        "user_color": color_to_rgb(user_color()),
-        "ai_color": color_to_rgb(ai_color()),
-        "tool_color": color_to_rgb(tool_color()),
-        "dim_color": color_to_rgb(dim_color()),
-        "accent_color": color_to_rgb(accent_color()),
-        "queued_color": color_to_rgb(queued_color()),
-        "asap_color": color_to_rgb(asap_color()),
-        "pending_color": color_to_rgb(pending_color()),
-        "user_text": color_to_rgb(user_text()),
-        "user_bg": color_to_rgb(user_bg()),
-        "ai_text": color_to_rgb(ai_text()),
-        "header_icon_color": color_to_rgb(header_icon_color()),
-        "header_name_color": color_to_rgb(header_name_color()),
-        "header_session_color": color_to_rgb(header_session_color()),
+        "user_color": role(Role::User),
+        "ai_color": role(Role::Ai),
+        "tool_color": role(Role::Tool),
+        "dim_color": role(Role::Dim),
+        "accent_color": role(Role::Accent),
+        "queued_color": role(Role::Queued),
+        "asap_color": role(Role::Asap),
+        "pending_color": role(Role::Pending),
+        "user_text": role(Role::UserText),
+        "user_bg": role(Role::UserBg),
+        "ai_text": role(Role::AiText),
+        "header_icon_color": role(Role::HeaderIcon),
+        "header_name_color": role(Role::HeaderName),
+        "header_session_color": role(Role::HeaderSession),
     }))
 }
 
