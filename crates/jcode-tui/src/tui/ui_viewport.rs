@@ -1183,17 +1183,21 @@ pub(super) fn draw_messages(
     }
 
     let right_x = render_area.x + render_area.width.saturating_sub(1);
-    for &line_idx in &wrapped_user_indices[visible_user_start..visible_user_end] {
-        if line_idx >= scroll && line_idx < scroll + visible_height {
-            let screen_y = content_area.y + (line_idx - scroll) as u16;
-            let bar_area = Rect {
-                x: right_x,
-                y: screen_y,
-                width: 1,
-                height: 1,
-            };
-            let bar = Paragraph::new(Span::styled("│", Style::default().fg(user_color())));
-            frame.render_widget(bar, bar_area);
+    // Under mocha the full-width user background already marks the turn; the
+    // extra right-edge bar is the ornament the preset drops.
+    if !crate::tui::mocha_layout::is_mocha() {
+        for &line_idx in &wrapped_user_indices[visible_user_start..visible_user_end] {
+            if line_idx >= scroll && line_idx < scroll + visible_height {
+                let screen_y = content_area.y + (line_idx - scroll) as u16;
+                let bar_area = Rect {
+                    x: right_x,
+                    y: screen_y,
+                    width: 1,
+                    height: 1,
+                };
+                let bar = Paragraph::new(Span::styled("│", Style::default().fg(user_color())));
+                frame.render_widget(bar, bar_area);
+            }
         }
     }
 
@@ -1234,15 +1238,18 @@ pub(super) fn draw_messages(
         );
         if !items.is_empty() {
             let dim_style = Style::default().dim();
+            let show_num = !crate::tui::mocha_layout::is_mocha();
             let width = content_area.width.saturating_sub(1) as usize;
             let lines: Vec<Line<'static>> = items
                 .into_iter()
                 .map(|(num, text)| {
-                    let mut line = Line::from(vec![
-                        Span::styled(num, dim_style.fg(dim_color()).bg(user_bg())),
-                        Span::styled("› ", dim_style.fg(user_color()).bg(user_bg())),
-                        Span::styled(text, dim_style.fg(user_text()).bg(user_bg())),
-                    ]);
+                    let mut spans = Vec::new();
+                    if show_num {
+                        spans.push(Span::styled(num, dim_style.fg(dim_color()).bg(user_bg())));
+                        spans.push(Span::styled("› ", dim_style.fg(user_color()).bg(user_bg())));
+                    }
+                    spans.push(Span::styled(text, dim_style.fg(user_text()).bg(user_bg())));
+                    let mut line = Line::from(spans);
                     if line.width() > width {
                         truncate_line_in_place_to_width(&mut line, width.saturating_sub(1));
                         line.spans
