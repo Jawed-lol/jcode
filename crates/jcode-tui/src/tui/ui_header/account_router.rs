@@ -353,7 +353,7 @@ fn detail(state: impl Into<CredentialStatus>, label: String, selected: bool) -> 
     let (dot, color) = match state.into() {
         CredentialStatus::Available => ("●", auth_dot_color(AuthState::Available)),
         CredentialStatus::Attention => ("◐", auth_dot_color(AuthState::Expired)),
-        CredentialStatus::Blocked => ("●", rgb(255, 100, 100)),
+        CredentialStatus::Blocked => ("●", error_color()),
         CredentialStatus::Unknown => ("○", auth_dot_color(AuthState::NotConfigured)),
     };
     Line::from(vec![
@@ -976,7 +976,7 @@ mod tests {
                 "◐",
                 auth_dot_color(AuthState::Expired),
             ),
-            (CredentialStatus::Blocked, "●", rgb(255, 100, 100)),
+            (CredentialStatus::Blocked, "●", error_color()),
             (
                 CredentialStatus::Unknown,
                 "○",

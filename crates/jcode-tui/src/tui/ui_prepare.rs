@@ -453,7 +453,7 @@ fn prepare_active_batch_progress(
         let mut header = vec![
             Span::styled(
                 format!("  {spinner} "),
-                Style::default().fg(rgb(255, 193, 94)),
+                Style::default().fg(asap_color()),
             ),
             Span::styled("codemode", Style::default().fg(tool_color())),
         ];
@@ -483,7 +483,7 @@ fn prepare_active_batch_progress(
     };
 
     let centered = app.centered_mode();
-    let accent = rgb(255, 193, 94);
+    let accent = asap_color();
     let spinner = super::activity_indicator(app.animation_elapsed(), 12.5);
     let block_width = if centered {
         super::centered_content_block_width(width, 96)
@@ -528,7 +528,7 @@ fn prepare_active_batch_progress(
                 hidden_completed += 1;
                 continue;
             }
-            crate::bus::BatchSubcallState::Failed => ("✗", rgb(220, 100, 100)),
+            crate::bus::BatchSubcallState::Failed => ("✗", error_color()),
         };
 
         lines.push(tools_ui::render_batch_subcall_line(
@@ -786,22 +786,17 @@ fn prepare_messages_inner(app: &dyn TuiState, width: u16, height: u16) -> Prepar
                     vec![
                         Span::styled(
                             format!("{}{} ", pad, label),
-                            Style::default()
-                                .fg(rgb(138, 180, 248))
-                                .add_modifier(Modifier::BOLD),
+                            Style::default().fg(accent_color()).add_modifier(Modifier::BOLD),
                         ),
-                        Span::styled(
-                            format!("(type {})", prompt),
-                            Style::default().fg(dim_color()),
-                        ),
+                        Span::styled(format!("(type {})", prompt), Style::default().fg(dim_color())),
                     ]
                 } else {
                     vec![
                         Span::styled(
                             format!("{}[{}] ", pad, i + 1),
-                            Style::default().fg(rgb(138, 180, 248)),
+                            Style::default().fg(accent_color()),
                         ),
-                        Span::styled(label.clone(), Style::default().fg(rgb(200, 200, 200))),
+                        Span::styled(label.clone(), Style::default().fg(ai_text())),
                     ]
                 };
                 wrapped_lines.push(Line::from(spans).alignment(suggestion_align));

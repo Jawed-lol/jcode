@@ -334,7 +334,7 @@ pub(super) fn render_message_into(
             }
         }
         "memory" => {
-            let border_style = Style::default().fg(rgb(130, 140, 180));
+            let border_style = Style::default().fg(info_color());
             let text_style = Style::default().fg(dim_color());
             let entries = super::super::memory_ui::parse_memory_display_entries(&msg.content);
 

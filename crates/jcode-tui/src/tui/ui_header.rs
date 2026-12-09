@@ -1,7 +1,9 @@
 use super::box_utils::render_rounded_box;
 use super::changelog::get_unseen_changelog_entries;
 use super::{
-    TuiState, dim_color, header_name_color, is_running_stable_release, semver, shorten_model_name,
+    TuiState, dim_color, error_color, header_name_color, info_color, is_running_stable_release,
+    pending_color, semver, shorten_model_name, success_color, system_message_color, user_color,
+    warning_color,
 };
 use crate::auth::{AuthState, AuthStatus};
 use crate::tui::color_support::rgb;
@@ -61,7 +63,9 @@ fn client_header_text(name: &str, icon: &str, connection: Option<&str>) -> Strin
 }
 
 fn model_header_span(model: String) -> Span<'static> {
-    Span::styled(model, Style::default().fg(rgb(255, 150, 200)).bold())
+    // The model name is the header's own label, not a ui accent: painterly
+    // pinks read as the brand accent and fight the wordmark next to it.
+    Span::styled(model, Style::default().fg(user_color()).bold())
 }
 
 fn model_is_placeholder(model: &str) -> bool {
@@ -468,9 +472,9 @@ fn claude_version_segment(raw: &str, family: &str) -> Option<String> {
 
 fn auth_dot_color(state: AuthState) -> Color {
     match state {
-        AuthState::Available => rgb(100, 200, 100),
-        AuthState::Expired => rgb(255, 200, 100),
-        AuthState::NotConfigured => rgb(80, 80, 80),
+        AuthState::Available => success_color(),
+        AuthState::Expired => warning_color(),
+        AuthState::NotConfigured => pending_color(),
     }
 }
 
@@ -763,7 +767,7 @@ fn build_persistent_header_with_auth(
                 if compact_version_label(server) == compact_version_label(client)
         );
     let version_style = if version_mismatch {
-        Style::default().fg(rgb(255, 200, 100))
+        Style::default().fg(warning_color())
     } else {
         Style::default().fg(dim_color())
     };
