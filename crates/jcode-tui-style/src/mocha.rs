@@ -11,9 +11,9 @@
 //! The table below is the source of truth; `docs/mocha-tui-redesign.md` explains
 //! the reasoning behind each choice.
 
-use super::palette::{self, Palette, Role};
 #[cfg(test)]
 use super::palette::ALL_ROLES;
+use super::palette::{self, Palette, Role};
 
 /// Name accepted by `/theme mocha`.
 pub const THEME_NAME: &str = "mocha";
@@ -24,19 +24,19 @@ pub const THEME_NAME: &str = "mocha";
 /// and is deliberately *not* used, so one accent means one accent.
 pub const MOCHA: &[(Role, &str)] = &[
     // Signals and accents.
-    (Role::Accent, "#fab387"), // peach: brand accent
-    (Role::User, "#fab387"),   // peach: user turns and the composer caret
-    (Role::Ai, "#a6e3a1"),     // green: completed assistant rows
-    (Role::Tool, "#7f849c"),   // overlay1: tool-row labels
+    (Role::Accent, "#fab387"),   // peach: brand accent
+    (Role::User, "#fab387"),     // peach: user turns and the composer caret
+    (Role::Ai, "#a6e3a1"),       // green: completed assistant rows
+    (Role::Tool, "#7f849c"),     // overlay1: tool-row labels
     (Role::FileLink, "#89dceb"), // sky: paths inside tool output
-    (Role::Dim, "#6c7086"),    // overlay0: metadata, hints, separators
-    (Role::System, "#f2cdcd"), // flamingo: system/account-router rows
-    (Role::Queued, "#f9e2af"), // yellow: queued counters
-    (Role::Asap, "#94e2d5"),   // teal: asap bursts
-    (Role::Pending, "#585b70"), // surface2: placeholders and waiting text
+    (Role::Dim, "#6c7086"),      // overlay0: metadata, hints, separators
+    (Role::System, "#f2cdcd"),   // flamingo: system/account-router rows
+    (Role::Queued, "#f9e2af"),   // yellow: queued counters
+    (Role::Asap, "#94e2d5"),     // teal: asap bursts
+    (Role::Pending, "#585b70"),  // surface2: placeholders and waiting text
     // Text.
-    (Role::UserText, "#cdd6f4"), // text
-    (Role::AiText, "#bac2de"),   // subtext1
+    (Role::UserText, "#cdd6f4"),      // text
+    (Role::AiText, "#bac2de"),        // subtext1
     (Role::HeaderSession, "#cdd6f4"), // text
     // Header chrome.
     (Role::HeaderIcon, "#74c7ec"), // sapphire: the icon
@@ -47,9 +47,9 @@ pub const MOCHA: &[(Role, &str)] = &[
     (Role::Error, "#f38ba8"),   // red
     (Role::Info, "#89b4fa"),    // blue
     // Surfaces and rules.
-    (Role::Border, "#45475a"),       // surface1: rules, box borders
-    (Role::UserBg, "#313244"),       // surface0: user prompt background
-    (Role::SelectionBg, "#45475a"),  // surface1: selected overlay rows
+    (Role::Border, "#45475a"),      // surface1: rules, box borders
+    (Role::UserBg, "#313244"),      // surface0: user prompt background
+    (Role::SelectionBg, "#45475a"), // surface1: selected overlay rows
 ];
 
 /// The preset as a [`Palette`] with every role marked as overridden, so the
@@ -68,10 +68,7 @@ pub fn preset() -> Palette {
 /// default color, which reads as a half-applied theme, so this is enforced.
 #[cfg(test)]
 fn covers_every_role() -> bool {
-    MOCHA
-        .iter()
-        .all(|(role, _)| ALL_ROLES.contains(role))
-        && MOCHA.len() == ALL_ROLES.len()
+    MOCHA.iter().all(|(role, _)| ALL_ROLES.contains(role)) && MOCHA.len() == ALL_ROLES.len()
 }
 
 #[cfg(test)]
@@ -103,7 +100,10 @@ mod tests {
     #[test]
     fn preset_parses_every_hex_value() {
         for (role, hex) in MOCHA {
-            assert!(palette::parse_hex(hex).is_some(), "{role:?} has invalid hex {hex}");
+            assert!(
+                palette::parse_hex(hex).is_some(),
+                "{role:?} has invalid hex {hex}"
+            );
         }
     }
 

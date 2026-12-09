@@ -121,6 +121,11 @@ pub struct DisplayConfig {
     /// makes the whole file unreadable.
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub colors: std::collections::BTreeMap<String, String>,
+    /// The `[display.colors]` table as it was before a `/theme` preset replaced
+    /// it. `/theme reset` restores it, so adopting a preset is reversible.
+    /// Never consulted while rendering; it is only a restore point.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub palette_before_preset: std::collections::BTreeMap<String, String>,
     /// Opt-in active sessions manager: pressing Left arrow on an empty input
     /// opens a picker scoped to live (open) sessions, showing which are still
     /// working and which are ready for input (default: false). The `/active`
@@ -249,6 +254,7 @@ impl Default for DisplayConfig {
             theme: String::new(),
             theme_palette: String::new(),
             colors: std::collections::BTreeMap::new(),
+            palette_before_preset: std::collections::BTreeMap::new(),
             active_sessions_manager: false,
             external_sessions: true,
             resume_project_scope: false,

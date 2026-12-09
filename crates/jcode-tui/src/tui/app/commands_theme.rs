@@ -114,9 +114,21 @@ fn known_preset(name: &str) -> bool {
 ///
 /// Reload-then-patch-then-save, matching `/colors`, so a concurrent config edit
 /// by another jcode session is not clobbered.
+///
+/// The preset also replaces the `[display.colors]` table rather than sitting
+/// underneath it: a user who has tuned individual roles has *all* of them set,
+/// so an underlay would never show. The previous colors are preserved in
+/// `display.palette_before_preset` so `/theme reset` restores them exactly.
 fn apply_preset(preset: &str) -> anyhow::Result<()> {
     let mut config = crate::config::Config::load();
+    let previous = std::mem::take(&mut config.display.colors);
     config.display.theme_palette = preset.to_string();
+    if preset.is_empty() {
+        // Reset: put the user's own colors back and forget the stash.
+        config.display.colors = config.display.palette_before_preset.take();
+    } else if !previous.is_empty() {
+        config.display.palette_before_preset = previous;
+    }
     config.save()?;
     crate::tui::theme_detect::init_palette();
     Ok(())
