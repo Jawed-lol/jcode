@@ -1,6 +1,24 @@
 //! Composer, status, and notification rendering.
 
 use super::*;
+use ratatui::widgets::{Block, BorderType, Borders};
+
+/// Width of the rounded composer frame, in cells: one border column on each
+/// side. Zero unless the mocha preset is active, so the default composer keeps
+/// its exact geometry.
+pub(in super::super) fn mocha_composer_border_width() -> u16 {
+    if crate::tui::mocha_layout::is_mocha() {
+        2
+    } else {
+        0
+    }
+}
+
+/// Border color for the mocha composer frame. Mocha's Border role is a
+/// Catppuccin overlay, which reads as a hairline on the Mocha base surface.
+fn mocha_composer_border_color() -> Color {
+    jcode_tui_style::theme::border_color()
+}
 
 pub(crate) fn format_last_response_age(elapsed: std::time::Duration) -> Option<String> {
     let secs = elapsed.as_secs();
@@ -401,7 +419,11 @@ pub(in super::super) fn draw_input(
     let num_str = format!("{}", next_prompt);
     let prompt_len = input_prompt_len(app, next_prompt);
     let reserved_width = send_mode_reserved_width(app);
-    let line_width = (area.width as usize).saturating_sub(prompt_len + reserved_width);
+    // The mocha composer is drawn inside a rounded border, so the text column
+    // shrinks by the border width. Zero when no preset is active.
+    let border_width = mocha_composer_border_width() as usize;
+    let line_width =
+        (area.width as usize).saturating_sub(prompt_len + reserved_width + border_width);
 
     if line_width == 0 {
         return None;
@@ -543,10 +565,12 @@ pub(in super::super) fn draw_input(
                 margin.min(area.width as usize) as u16
             })
             .collect();
+        // The copy-snapshot area must match the rows actually painted, so it
+        // uses the same border inset as the paragraph render below.
         let input_rows_area = Rect::new(
-            area.x,
+            area.x + mocha_composer_border_width(),
             area.y.saturating_add(suggestions_offset as u16),
-            area.width,
+            area.width.saturating_sub(mocha_composer_border_width() * 2),
             visible_input_rows as u16,
         );
         super::super::record_input_copy_snapshot(
@@ -595,6 +619,22 @@ pub(in super::super) fn draw_input(
         }
     }
 
+    // Mocha wraps the composer in a rounded box: one border column on each side
+    // and, when the composer has a single line, a top and bottom rule too. That
+    // is the "input affordance" an isolated bare text line cannot show, and it
+    // doubles as the hairline rule the design brief asks for.
+    let border_width = mocha_composer_border_width();
+    let render_area = if border_width > 0 && area.height >= 3 && area.width >= 6 {
+        let block = Block::default()
+            .borders(Borders::ALL)
+            .border_type(BorderType::Rounded)
+            .border_style(Style::default().fg(mocha_composer_border_color()));
+        let inner = block.inner(area);
+        frame.render_widget(block, area);
+        inner
+    } else {
+        area
+    };
     let paragraph = if centered {
         Paragraph::new(
             lines
@@ -605,21 +645,24 @@ pub(in super::super) fn draw_input(
     } else {
         Paragraph::new(lines.clone())
     };
-    frame.render_widget(paragraph, area);
+    frame.render_widget(paragraph, render_area);
 
+    // Cursor coordinates are relative to the composer's render area, which is
+    // inset by the rounded border when mocha is active.
     let cursor_screen_line = cursor_line.saturating_sub(scroll_offset) + suggestions_offset;
-    let cursor_y = area.y + (cursor_screen_line as u16).min(area.height.saturating_sub(1));
+    let cursor_y =
+        render_area.y + (cursor_screen_line as u16).min(render_area.height.saturating_sub(1));
 
     let cursor_x = if centered {
         let actual_line_width = lines
             .get(cursor_screen_line)
             .map(|l| l.width())
             .unwrap_or(prompt_len);
-        let center_offset = (area.width as usize).saturating_sub(actual_line_width) / 2;
+        let center_offset = (render_area.width as usize).saturating_sub(actual_line_width) / 2;
         let cursor_offset = prompt_len + cursor_col;
-        area.x + center_offset as u16 + cursor_offset as u16
+        render_area.x + center_offset as u16 + cursor_offset as u16
     } else {
-        area.x + prompt_len as u16 + cursor_col as u16
+        render_area.x + prompt_len as u16 + cursor_col as u16
     };
 
     let cursor = Position::new(cursor_x, cursor_y);

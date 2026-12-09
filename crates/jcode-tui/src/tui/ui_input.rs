@@ -7,6 +7,7 @@ pub(super) use status_rendering::build_notification_spans;
 pub(super) use status_rendering::draw_input;
 pub(super) use status_rendering::draw_status;
 pub(super) use status_rendering::last_response_age_for_footer;
+pub(super) use status_rendering::mocha_composer_border_width;
 
 use super::inline_interactive_ui::format_elapsed;
 use super::selection_highlight::highlight_line_selection;
@@ -357,10 +358,20 @@ pub(super) fn wrapped_input_line_count(
 ) -> usize {
     let reserved_width = send_mode_reserved_width(app);
     let prompt_len = input_prompt_len(app, next_prompt);
-    let line_width = (area_width as usize).saturating_sub(prompt_len + reserved_width);
+    // The mocha composer renders inside a rounded border, so it wraps two
+    // columns narrower and needs two extra rows for the rules. Keeping this in
+    // sync with `draw_input` is what stops the caret row from being clipped.
+    let border_width = mocha_composer_border_width() as usize;
+    let line_width =
+        (area_width as usize).saturating_sub(prompt_len + reserved_width + border_width);
     if line_width == 0 {
         return 1;
     }
+    let border_rows = if border_width > 0 && area_width >= 6 {
+        2
+    } else {
+        0
+    };
 
     let num_str = next_prompt.to_string();
     let (prompt_char, caret_color) = input_prompt(app);
@@ -376,7 +387,7 @@ pub(super) fn wrapped_input_line_count(
         &|number| app.input_image_attached(number),
         voice_ghost(preview.as_ref()),
     );
-    lines.len().max(1)
+    lines.len().saturating_add(border_rows).max(1)
 }
 
 pub(super) fn pending_prompt_count(app: &dyn TuiState) -> usize {
