@@ -107,6 +107,13 @@ pub fn init_theme_mode_for_resume(inherited_theme: Option<&str>) -> ThemeMode {
 /// one typo can never leave the TUI unstyled. Safe to call repeatedly; the TUI
 /// calls it again after `/colors` edits so changes apply without a restart.
 pub fn init_palette() {
+    let palette = active_palette();
+    jcode_tui_style::set_palette(palette);
+}
+
+/// The palette the TUI should render with: `[display.colors]` overrides layered
+/// on top of the selected preset, or the built-in default when no preset is set.
+pub fn active_palette() -> jcode_tui_style::Palette {
     let configured = &crate::config::config().display.colors;
     let (palette, errors) = jcode_tui_style::Palette::from_pairs(
         configured
@@ -116,7 +123,44 @@ pub fn init_palette() {
     for error in errors {
         crate::logging::warn(&format!("display.colors: {error}"));
     }
-    jcode_tui_style::set_palette(palette);
+    overlay_preset(palette)
+}
+
+/// Apply the configured preset to `palette`.
+///
+/// The preset is applied *under* the user's explicit overrides, so `[display.colors]`
+/// still wins over any preset color when both are set. An unknown preset name is
+/// reported so a typo is visible instead of silently staying on the default look.
+pub fn overlay_preset(palette: jcode_tui_style::Palette) -> jcode_tui_style::Palette {
+    let name = crate::config::config()
+        .display
+        .theme_palette
+        .trim()
+        .to_ascii_lowercase();
+    if name.is_empty() {
+        return palette;
+    }
+    let preset: Option<jcode_tui_style::Palette> = match name.as_str() {
+        jcode_tui_style::MOCHA_THEME_NAME => Some(jcode_tui_style::mocha_preset()),
+        _ => {
+            crate::logging::warn(&format!(
+                "display.theme_palette: unknown preset \"{name}\" (supported: {})",
+                jcode_tui_style::MOCHA_THEME_NAME
+            ));
+            None
+        }
+    };
+    let Some(preset) = preset else {
+        return palette;
+    };
+    // Only unconfigured roles take the preset value; explicit user edits win.
+    let mut result = preset;
+    for role in jcode_tui_style::ALL_ROLES.iter().copied() {
+        if palette.is_overridden(role) {
+            result.set(role, palette.rgb(role));
+        }
+    }
+    result
 }
 
 pub fn current_theme_label() -> &'static str {

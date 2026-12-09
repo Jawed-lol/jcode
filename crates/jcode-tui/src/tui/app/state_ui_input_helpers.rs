@@ -63,6 +63,7 @@ const REGISTERED_COMMANDS: &[RegisteredCommand] = &[
     RegisteredCommand::public("/git", "Show git status for the session working directory"),
     RegisteredCommand::public("/colors", "List, configure, and score every TUI color"),
     RegisteredCommand::hidden("/color", "Alias for /colors"),
+    RegisteredCommand::public("/theme", "Apply a palette preset (mocha)"),
     RegisteredCommand::public("/hotkeys", "List hotkeys with your personal usage"),
     RegisteredCommand::public("/terminal-setup", "Fix Shift+Enter newlines"),
     RegisteredCommand::public("/commit", "Make logical commits from current changes"),
@@ -811,6 +812,17 @@ impl App {
                     .map(|role| (format!("{base} {} #", role.key()), "Set this color role")),
             );
             return self.rank_suggestions(input, suggestions);
+        }
+
+        if prefix.starts_with("/theme ") {
+            return self.rank_suggestions(
+                input,
+                vec![
+                    ("/theme list".into(), "List the palette presets"),
+                    ("/theme mocha".into(), "Apply the Catppuccin Mocha preset"),
+                    ("/theme reset".into(), "Return to the default palette"),
+                ],
+            );
         }
 
         if prefix.starts_with("/git ") {
