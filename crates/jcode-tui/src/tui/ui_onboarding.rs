@@ -10,6 +10,7 @@
 
 use super::dim_color;
 use crate::tui::TuiState;
+use jcode_tui_style::theme::accent_color;
 use crate::tui::color_support::rgb;
 use ratatui::{prelude::*, widgets::Paragraph};
 
@@ -17,7 +18,14 @@ const GAP: u16 = 1;
 
 /// Accent color for the welcome title.
 fn welcome_accent() -> Color {
-    rgb(138, 180, 248)
+    if crate::tui::mocha_layout::is_mocha() {
+        // Mocha's single brand accent (Catppuccin peach) replaces the ad hoc
+        // blue, so the welcome screen matches the rest of the preset instead of
+        // glowing a second brand color. Only reachable with the opt-in preset.
+        accent_color()
+    } else {
+        rgb(138, 180, 248)
+    }
 }
 
 /// Append the universal "Esc to skip" hint shown on every guided onboarding
