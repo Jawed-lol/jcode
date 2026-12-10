@@ -4,7 +4,7 @@ use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
 use jcode_base::safety::{self, PermissionRequest, Urgency};
 use jcode_core::util::truncate_str;
 use jcode_tui_style::theme::{
-    accent_color, border_color, dim_color, error_color, selection_bg_color, success_color,
+    accent_color, ai_text, border_color, dim_color, error_color, selection_bg_color, success_color,
     system_message_color, user_bg, warning_color,
 };
 use ratatui::{
@@ -420,7 +420,7 @@ impl PermissionsApp {
                         .fg(error_color())
                         .add_modifier(Modifier::BOLD),
                 ),
-                Span::styled(format!("{}▌", deny_text), Style::default().fg(Color::White)),
+                Span::styled(format!("{}▌", deny_text), Style::default().fg(ai_text())),
             ]));
         }
 

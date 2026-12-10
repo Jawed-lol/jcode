@@ -1007,15 +1007,15 @@ pub(crate) fn openai_reset_status_hint(
 
 fn caption_line(row: &crate::tui::JarvisCaption, width: u16) -> Line<'static> {
     let (prefix, color) = match row.score {
-        None => ("Heard: ".to_owned(), Color::DarkGray),
+        None => ("Heard: ".to_owned(), border_color()),
         Some((p, accepted)) => {
             let label = if accepted { "Trigger" } else { "Heard" };
             let color = if accepted {
-                Color::Green
+                success_color()
             } else if p >= 0.5 {
-                Color::Yellow
+                warning_color()
             } else {
-                Color::DarkGray
+                border_color()
             };
             (format!("{:.0}% {label}: ", p * 100.0), color)
         }
@@ -1032,11 +1032,11 @@ fn caption_cells_show_score_and_do_not_wrap() {
     use ratatui::{Terminal, backend::TestBackend};
     let mut terminal = Terminal::new(TestBackend::new(18, 2)).unwrap();
     for (score, expected, prefix) in [
-        (None, Color::DarkGray, "Heard:"),
-        (Some((0.12, false)), Color::DarkGray, "12% Heard:"),
-        (Some((0.55, false)), Color::Yellow, "55% Heard:"),
-        (Some((0.94, false)), Color::Yellow, "94% Heard:"),
-        (Some((0.95, true)), Color::Green, "95% Trigger:"),
+        (None, border_color(), "Heard:"),
+        (Some((0.12, false)), border_color(), "12% Heard:"),
+        (Some((0.55, false)), warning_color(), "55% Heard:"),
+        (Some((0.94, false)), warning_color(), "94% Heard:"),
+        (Some((0.95, true)), success_color(), "95% Trigger:"),
     ] {
         let row = crate::tui::JarvisCaption {
             id: 1,

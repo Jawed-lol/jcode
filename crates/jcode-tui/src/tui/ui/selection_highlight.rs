@@ -5,7 +5,7 @@
 //! composer) so the selection style stays visually identical across the UI.
 
 use super::{accent_color, blend_color, rgb};
-use jcode_tui_style::theme::user_bg;
+use jcode_tui_style::theme::{ai_text, user_bg};
 use ratatui::prelude::*;
 
 pub(crate) fn selection_bg_for(base_bg: Option<Color>) -> Color {
@@ -17,7 +17,7 @@ pub(crate) fn selection_bg_for(base_bg: Option<Color>) -> Color {
 }
 
 pub(crate) fn selection_fg_for(base_fg: Option<Color>) -> Option<Color> {
-    base_fg.map(|fg| blend_color(fg, Color::White, 0.32))
+    base_fg.map(|fg| blend_color(fg, ai_text(), 0.32))
 }
 
 /// Apply a copy-selection highlight to a single display line between
