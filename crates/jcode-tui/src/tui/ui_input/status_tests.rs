@@ -214,7 +214,7 @@ fn live_processing_line_uses_real_tokens_transport_and_tool_intent() {
         "stale websocket-opening detail should not show once streaming: {streaming_text}"
     );
     let stalled_line = live_processing_status_line(&status, Some(5.0), "⠋");
-    assert_eq!(stalled_line.spans[1].style.fg, Some(rgb(255, 193, 7)));
+    assert_eq!(stalled_line.spans[1].style.fg, Some(warning_color()));
     status.stream_message_ended = true;
     let finalizing_text = live_processing_status_line(&status, Some(5.0), "⠋").to_string();
     assert!(finalizing_text.contains("finalizing…"), "{finalizing_text}");

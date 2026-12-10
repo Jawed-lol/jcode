@@ -189,7 +189,7 @@ fn batch_subcall_colors_duration_independently_from_tokens() {
             .iter()
             .find(|span| span.content.ends_with(" tok"))
             .expect("missing token span");
-        assert_eq!(tokens.style.fg, Some(rgb(224, 118, 118)));
+        assert_eq!(tokens.style.fg, Some(error_color()));
         assert!(line.width() <= 60);
     }
 }
@@ -218,7 +218,7 @@ fn render_tool_message_colors_high_token_badge() {
         .find(|span| span.content.contains("12k tok"))
         .expect("missing token badge");
 
-    assert_eq!(badge_span.style.fg, Some(rgb(224, 118, 118)));
+    assert_eq!(badge_span.style.fg, Some(error_color()));
 }
 
 #[test]

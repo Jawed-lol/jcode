@@ -507,7 +507,7 @@ fn blocked_marker_overrides_live_worker_and_clears_with_the_dependency() {
     assert_eq!(statuses, vec![("blocked", false)]);
     let strip = lane_strip_spans(&statuses, 2);
     assert_eq!(strip[0].content, "⊘");
-    assert_eq!(strip[0].style.fg, Some(rgb(225, 165, 90)));
+    assert_eq!(strip[0].style.fg, Some(warning_color()));
     assert!(!Line::from(strip).to_string().contains(LIVE_DOT_SENTINEL));
 
     // A todo that is only waiting on a task is not blocked work.

@@ -26,7 +26,7 @@ fn pause_footer_is_cell_bounded_and_clears_when_resolved() {
         assert!(lines.iter().all(|line| line.width() <= usize::from(width)));
         if width > 0 {
             for line in &lines {
-                assert_eq!(line.style.fg, Some(rgb(225, 180, 80)));
+                assert_eq!(line.style.fg, Some(warning_color()));
             }
         }
         if width >= 80 {

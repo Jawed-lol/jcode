@@ -3082,7 +3082,7 @@ fn render_swarm_message_collapsed_shows_tldr_and_expand_badge_only() {
         .flat_map(|line| &line.spans)
         .find(|span| span.content.contains("tok"))
         .expect("DM token count span");
-    assert_eq!(preview.style.fg, Some(rgb(118, 118, 118)));
+    assert_eq!(preview.style.fg, Some(dim_color()));
     assert!(
         !plain.contains("race in the setup helper"),
         "collapsed card must hide the full body: {plain}"
@@ -3278,7 +3278,7 @@ fn render_tool_message_shows_token_badge() {
         .find(|span| span.content.contains("1.9k tok"))
         .expect("missing token badge");
 
-    assert_eq!(badge_span.style.fg, Some(rgb(118, 118, 118)));
+    assert_eq!(badge_span.style.fg, Some(dim_color()));
 }
 
 #[test]
