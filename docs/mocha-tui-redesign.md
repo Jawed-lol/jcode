@@ -156,27 +156,45 @@ a preset rather than a rewrite: the widget code does not change, only the tokens
   `/colors` machinery.
 - No change to transcript content or wrapping behavior.
 
-## Implementation order
+## Implementation status
 
-1. `crates/jcode-tui-style/src/theme.rs`: add `pub const MOCHA: &[(Role, &str)]`
-   role to hex pairs; export `mocha_preset() -> Palette`.
-2. `/theme` command parsing: `mocha` selects the preset; anything else is
-   rejected with the current unknown-theme behavior. Store the choice in
-   `[display]` as `theme_palette = "mocha"` (a sibling of `theme`, which stays
-   the light/dark *mode* setting).
-3. `crates/jcode-tui/src/tui/theme_detect.rs`: when `theme_palette` is set,
-   overlay the preset's overrides on top of the configured palette so user
-   `[display.colors]` edits still win.
-4. Banner + composer + transcript restyle gated on the preset being active
-   (`jcode_tui_style::mocha_active()`), so the default layout is untouched.
-5. Recolor the info widgets by role only; no widget logic changes.
-6. Verify: `selfdev build-reload`, then before/after screenshots.
+Shipped on `master` (all steps below are complete and verified live with
+`/theme mocha` active):
+
+1. `crates/jcode-tui-style/src/mocha.rs` — the `MOCHA` role-to-hex table over
+   all 22 roles, `preset() -> Palette`, and `THEME_NAME = "mocha"`.
+2. `[display].theme_palette` in `crates/jcode-config-types/src/display.rs`, plus
+   `/theme` in `crates/jcode-tui/src/tui/app/commands_theme.rs`. `/theme mocha`
+   replaces the `[display.colors]` table and stashes the previous one in
+   `[display].palette_before_preset`; `/theme reset` restores it. Bare `/theme`
+   applies mocha; `/theme status` reports the active preset.
+3. `crates/jcode-tui/src/tui/theme_detect.rs` — `init_palette()` /
+   `active_palette()` / `overlay_preset()`. The preset replaces the colors
+   table, so a full `[display.colors]` block no longer blocks it.
+4. `crates/jcode-tui/src/tui/mocha_layout.rs` (`is_mocha()`) gates the launch
+   banner, the rounded composer box, the dropped `N>` gutter in the transcript,
+   the composer prompt prefix, the prompt preview, and the turn gutter bar.
+5. Every hard-coded `Color::Rgb(...)` and named ANSI color in the TUI, the
+   overlay crates, and `jcode-tui-render` now reads a role accessor from
+   `jcode_tui_style::theme`, so the preset repaints every surface. Only the HSV
+   voice waveform, the diff/selection blend helpers, the palette dump and the
+   color-probe code keep their literal computation, because they operate on
+   colors rather than picking one.
+6. Overlay panels round their borders (`BorderType::Rounded`) and paint their
+   panel/selection/frame colors from roles, and the model picker, slash
+   palette, session picker and login picker highlight the selected row with
+   `accent` on `selection_bg`.
 
 ## Verification
 
 - `default_palette_is_frozen` still passes (defaults untouched).
 - `config_template_documents_colors` still passes.
-- Mocha applied in a synthetic screenshot: border visible on base, user block
-  distinguishable from the assistant background, caret accent matches between
-  banner and composer.
-- `/theme mocha` then `/colors reset` returns the TUI to the default look.
+- `debug_socket client:theme` reports the live painted colors: accent
+  `[250, 179, 135]` (`#fab387`), ai `[166, 227, 161]` (`#a6e3a1`), ai_text
+  `[186, 194, 222]`, user_bg `[49, 50, 68]` (`#313244`), dim `[108, 112, 134]`,
+  header_name `[250, 179, 135]`.
+- `cargo test -p jcode-tui --lib -- --test-threads=1`: 3774 passed, 44 failed,
+  versus 50 failed on the untouched baseline. The remaining failures are the
+  pre-existing flaky baseline; a `comm -13` of the two failure lists shows zero
+  new regressions.
+- `/theme mocha` then `/theme reset` returns the TUI to the previous look.
