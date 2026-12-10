@@ -743,7 +743,7 @@ fn claude_account_lines() -> Vec<Line<'static>> {
             Span::styled(
                 if is_active { "● " } else { "○ " },
                 Style::default().fg(if is_active {
-                    Color::Rgb(111, 214, 181)
+                    success_color()
                 } else {
                     muted()
                 }),
@@ -818,7 +818,7 @@ fn openai_account_lines() -> Vec<Line<'static>> {
             Span::styled(
                 if is_active { "● " } else { "○ " },
                 Style::default().fg(if is_active {
-                    Color::Rgb(111, 214, 181)
+                    success_color()
                 } else {
                     muted()
                 }),
@@ -949,7 +949,7 @@ mod tests {
         );
         let probe = &terminal.backend().buffer()[(overlay.x + overlay.width - 3, overlay.y + 2)];
         assert_eq!(probe.symbol(), "X");
-        assert_ne!(probe.bg, Color::Rgb(18, 21, 30));
+        assert_ne!(probe.bg, panel_bg());
     }
 
     #[test]

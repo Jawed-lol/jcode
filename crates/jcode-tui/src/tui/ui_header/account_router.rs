@@ -201,17 +201,17 @@ fn header_account_banked_resets(
 fn banked_expiry_color(expires_at: Option<&str>, now: chrono::DateTime<chrono::Utc>) -> Color {
     let Some(expiry) = expires_at.and_then(|at| chrono::DateTime::parse_from_rfc3339(at).ok())
     else {
-        return Color::Rgb(120, 190, 255);
+        return info_color();
     };
     let remaining = expiry.signed_duration_since(now);
     if remaining <= chrono::Duration::hours(24) {
-        Color::Rgb(255, 100, 100)
+        error_color()
     } else if remaining <= chrono::Duration::days(3) {
-        Color::Rgb(255, 180, 80)
+        warning_color()
     } else if remaining <= chrono::Duration::days(7) {
-        Color::Rgb(230, 210, 100)
+        warning_color()
     } else {
-        Color::Rgb(100, 210, 130)
+        success_color()
     }
 }
 
@@ -1061,19 +1061,19 @@ mod tests {
             .unwrap()
             .with_timezone(&chrono::Utc);
         for (hours, expected) in [
-            (-1, Color::Rgb(255, 100, 100)),
-            (24, Color::Rgb(255, 100, 100)),
-            (25, Color::Rgb(255, 180, 80)),
-            (72, Color::Rgb(255, 180, 80)),
-            (73, Color::Rgb(230, 210, 100)),
-            (168, Color::Rgb(230, 210, 100)),
-            (169, Color::Rgb(100, 210, 130)),
+            (-1, error_color()),
+            (24, error_color()),
+            (25, warning_color()),
+            (72, warning_color()),
+            (73, warning_color()),
+            (168, warning_color()),
+            (169, success_color()),
         ] {
             let expiry = (now + chrono::Duration::hours(hours)).to_rfc3339();
             assert_eq!(banked_expiry_color(Some(&expiry), now), expected);
         }
         for expiry in [None, Some("invalid")] {
-            assert_eq!(banked_expiry_color(expiry, now), Color::Rgb(120, 190, 255));
+            assert_eq!(banked_expiry_color(expiry, now), info_color());
         }
     }
 
