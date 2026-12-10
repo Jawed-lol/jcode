@@ -9,6 +9,9 @@ mod presence;
 use super::color_support::rgb;
 use crate::session::{CrashedSessionsInfo, Session};
 use crate::tui::DisplayMessage;
+use jcode_tui_style::theme::{
+    accent_color, ai_text, border_color, dim_color, selection_bg_color, user_bg, warning_color,
+};
 #[cfg(test)]
 use crate::tui::markdown;
 use anyhow::Result;
@@ -1670,9 +1673,9 @@ impl SessionPicker {
 
     fn render_preview(&mut self, frame: &mut Frame, area: Rect) {
         let empty_border_color = if self.focus == PaneFocus::Preview {
-            rgb(130, 130, 160)
+            border_color()
         } else {
-            rgb(50, 50, 50)
+            dim_color()
         };
 
         if let Some(message) = self.loading_message.as_deref() {
@@ -1683,7 +1686,7 @@ impl SessionPicker {
                 .border_style(Style::default().fg(empty_border_color));
             let body = vec![
                 Line::from(vec![
-                    Span::styled("⏳ ", Style::default().fg(rgb(255, 200, 100))),
+                    Span::styled("⏳ ", Style::default().fg(warning_color())),
                     Span::styled(
                         message.to_string(),
                         Style::default()
@@ -1731,9 +1734,9 @@ impl SessionPicker {
         // Draw the bordered block first so we know the inner rect (which drives
         // wrapping width and the scrollbar decision) before building content.
         let preview_border_color = if self.focus == PaneFocus::Preview {
-            rgb(130, 130, 160)
+            border_color()
         } else {
-            rgb(70, 70, 70)
+            dim_color()
         };
         let block = Block::default()
             .borders(Borders::ALL)
@@ -2114,7 +2117,7 @@ impl SessionPicker {
         if area.height == 0 {
             return;
         }
-        let accent = rgb(186, 139, 255);
+        let accent = accent_color();
         let inner = area.inner(Margin {
             horizontal: 2,
             vertical: 1,
@@ -2157,14 +2160,14 @@ impl SessionPicker {
                 (
                     Style::default().fg(accent),
                     Style::default()
-                        .fg(rgb(20, 24, 32))
+                        .fg(user_bg())
                         .bg(accent)
                         .add_modifier(Modifier::BOLD),
                 )
             } else {
                 (
-                    Style::default().fg(rgb(58, 62, 70)),
-                    Style::default().fg(rgb(170, 174, 182)).bg(rgb(58, 62, 70)),
+                    Style::default().fg(selection_bg_color()),
+                    Style::default().fg(ai_text()).bg(selection_bg_color()),
                 )
             };
             vec![
@@ -2179,7 +2182,7 @@ impl SessionPicker {
         let review = action_spans(ONBOARDING_REVIEW_LABEL, review_selected);
         let start_label = self.onboarding_start_new_label();
         let start = action_spans(&start_label, start_selected);
-        let or_span = || Span::styled("or", Style::default().fg(rgb(130, 134, 142)));
+        let or_span = || Span::styled("or", Style::default().fg(dim_color()));
 
         let width_of =
             |spans: &[Span<'static>]| -> u16 { spans.iter().map(|s| s.width() as u16).sum() };
@@ -2302,22 +2305,22 @@ impl SessionPicker {
 
             let cursor_char = if self.search_active { "▎" } else { "" };
             let search_line = Line::from(vec![
-                Span::styled(" 🔍 ", Style::default().fg(rgb(186, 139, 255))),
+                Span::styled(" 🔍 ", Style::default().fg(accent_color())),
                 Span::styled(
                     &self.search_query,
                     Style::default()
                         .fg(Color::White)
                         .add_modifier(Modifier::BOLD),
                 ),
-                Span::styled(cursor_char, Style::default().fg(rgb(186, 139, 255))),
+                Span::styled(cursor_char, Style::default().fg(accent_color())),
                 if self.search_active {
-                    Span::styled("  Esc to clear", Style::default().fg(rgb(60, 60, 60)))
+                    Span::styled("  Esc to clear", Style::default().fg(dim_color()))
                 } else {
-                    Span::styled("  / to edit", Style::default().fg(rgb(60, 60, 60)))
+                    Span::styled("  / to edit", Style::default().fg(dim_color()))
                 },
             ]);
             let search_widget =
-                Paragraph::new(search_line).style(Style::default().bg(rgb(25, 25, 30)));
+                Paragraph::new(search_line).style(Style::default().bg(user_bg()));
             frame.render_widget(search_widget, search_area);
         }
 
@@ -2370,12 +2373,12 @@ impl SessionPicker {
             Line::from(""),
             Line::from(Span::styled(
                 "Jcode will prepare the transcript first, then ask Claude to exit.",
-                Style::default().fg(rgb(190, 190, 200)),
+                Style::default().fg(ai_text()),
             )),
             Line::from(Span::styled(
                 "Enter/Y confirm · Esc/N cancel",
                 Style::default()
-                    .fg(rgb(255, 193, 7))
+                    .fg(warning_color())
                     .add_modifier(Modifier::BOLD),
             )),
         ];
@@ -2385,7 +2388,7 @@ impl SessionPicker {
                     .title(" Explicit Claude takeover ")
                     .borders(Borders::ALL)
                     .border_type(BorderType::Rounded)
-                    .border_style(Style::default().fg(rgb(255, 193, 7))),
+                    .border_style(Style::default().fg(warning_color())),
             )
             .wrap(ratatui::widgets::Wrap { trim: false });
         frame.render_widget(modal, area);

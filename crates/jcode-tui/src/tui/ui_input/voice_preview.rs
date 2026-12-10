@@ -5,9 +5,9 @@ pub(super) fn voice_ghost(
 ) -> Option<(&str, Style)> {
     let preview = preview?;
     let color = if preview.recording {
-        rgb(200, 200, 210)
+        system_message_color()
     } else {
-        rgb(140, 200, 255)
+        info_color()
     };
     Some((
         preview.live.as_str(),
@@ -106,7 +106,7 @@ pub(super) fn voice_waveform_line(
         let text = truncate_cells(&text, width);
         spans.push(Span::styled(
             text,
-            Style::default().fg(rgb(140, 200, 255)).bold(),
+            Style::default().fg(info_color()).bold(),
         ));
         return Line::from(spans);
     }
@@ -128,7 +128,7 @@ pub(super) fn voice_waveform_line(
     let wave_w = width.saturating_sub(label_w + hint_w).min(48);
     spans.push(Span::styled(
         truncate_cells(&label, width),
-        Style::default().fg(rgb(255, 110, 110)).bold(),
+        Style::default().fg(error_color()).bold(),
     ));
     if wave_w > 0 {
         let levels = &preview.levels;
@@ -140,7 +140,7 @@ pub(super) fn voice_waveform_line(
         if pad > 0 {
             spans.push(Span::styled(
                 "·".repeat(pad),
-                Style::default().fg(rgb(70, 70, 80)),
+                Style::default().fg(border_color()),
             ));
         }
         let peak = visible.iter().copied().fold(VOICE_MIN_PEAK, f32::max);
