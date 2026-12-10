@@ -1001,7 +1001,7 @@ pub(super) fn draw_messages(
                     ) && let Some(cell) = frame.buffer_mut().cell_mut((x, y))
                     {
                         cell.set_symbol(&symbol)
-                            .set_fg(ratatui::style::Color::Rgb(100, 160, 255));
+                            .set_fg(info_color());
                     }
                 }
                 continue;
