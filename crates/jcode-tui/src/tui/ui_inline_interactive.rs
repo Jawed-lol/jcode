@@ -518,7 +518,10 @@ pub(super) fn model_suggestion_lines(
         let unavailable = route.is_some_and(|r| !r.available);
         let limited = route.is_some_and(|r| route_detail_is_limited(&r.detail));
         let style = if row == selected {
-            Style::default().fg(asap_color())
+            Style::default()
+                .fg(accent_color())
+                .bg(selection_bg_color())
+                .add_modifier(Modifier::BOLD)
         } else {
             Style::default().fg(ai_text())
         };
