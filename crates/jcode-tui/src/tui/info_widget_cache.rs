@@ -1,5 +1,9 @@
 //! Prompt-cache widget rendering and token labels.
 use super::*;
+use jcode_tui_style::theme::{
+    border_color, dim_color, error_color, info_color, success_color, system_message_color,
+    warning_color,
+};
 
 pub(super) fn render_kv_cache_widget(data: &InfoWidgetData, inner: Rect) -> Framed {
     let Some(cache) = data.cache_hit_info.as_ref() else {

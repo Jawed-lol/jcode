@@ -1,7 +1,7 @@
 use super::*;
 use jcode_tui_style::theme::{
-    accent_color, dim_color, error_color, info_color, success_color, system_message_color,
-    warning_color,
+    accent_color, border_color, dim_color, error_color, info_color, success_color,
+    system_message_color, warning_color,
 };
 
 /// Border layout: `🧠 42 memories` top-left, status badge in the body, and

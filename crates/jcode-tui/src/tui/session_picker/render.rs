@@ -8,13 +8,13 @@ impl SessionPicker {
         (0..visible)
             .map(|index| {
                 if index + 1 == visible && count > visible {
-                    return Span::styled("…", Style::default().fg(rgb(140, 140, 140)));
+                    return Span::styled("…", Style::default().fg(dim_color()));
                 }
                 let color = match session.todo_statuses[index].as_str() {
-                    "completed" => rgb(129, 199, 132),
-                    "in_progress" => rgb(255, 213, 79),
-                    "cancelled" => rgb(80, 80, 80),
-                    _ => rgb(140, 140, 140),
+                    "completed" => success_color(),
+                    "in_progress" => asap_color(),
+                    "cancelled" => border_color(),
+                    _ => dim_color(),
                 };
                 Span::styled("●", Style::default().fg(color))
             })
@@ -99,7 +99,7 @@ impl SessionPicker {
             Span::styled("     ", Style::default()),
             Span::styled(
                 format!("reason: {}", reason_display),
-                Style::default().fg(rgb(220, 120, 120)),
+                Style::default().fg(error_color()),
             ),
         ]))
     }
@@ -208,7 +208,7 @@ impl SessionPicker {
             return vec![Span::styled(text.to_string(), base)];
         }
 
-        let highlight = base.fg(rgb(255, 214, 90)).add_modifier(Modifier::BOLD);
+        let highlight = base.fg(asap_color()).add_modifier(Modifier::BOLD);
         let mut spans: Vec<Span<'static>> = Vec::new();
         let mut idx = 0;
         while idx < chars.len() {
@@ -249,26 +249,26 @@ impl SessionPicker {
         is_selected: bool,
         spinner_frame: usize,
     ) -> Vec<Line<'static>> {
-        let dim: Color = rgb(100, 100, 100);
-        let dimmer: Color = rgb(70, 70, 70);
-        let batch_restore: Color = rgb(255, 140, 140);
+        let dim: Color = dim_color();
+        let dimmer: Color = border_color();
+        let batch_restore: Color = error_color();
 
         // Same timestamp the list is sorted by (`display.resume_time`).
         let active_ago = format_time_ago(session_resume_time(session));
         let in_batch_restore = self.crashed_session_ids.contains(&session.id);
         let is_marked = self.selected_session_ids.contains(&session.id);
         let same_dir = self.session_in_current_dir(session);
-        let same_dir_clr: Color = rgb(120, 200, 140);
+        let same_dir_clr: Color = success_color();
         let highlight_tokens = self.active_highlight_tokens();
 
         let recently_closed = self.session_recently_closed(session);
         let name_style = if is_selected {
             Style::default()
-                .fg(rgb(140, 220, 160))
+                .fg(success_color())
                 .add_modifier(Modifier::BOLD)
         } else if recently_closed {
             Style::default()
-                .fg(rgb(255, 193, 7))
+                .fg(warning_color())
                 .add_modifier(Modifier::BOLD)
         } else {
             Style::default().fg(Color::White)
@@ -279,10 +279,10 @@ impl SessionPicker {
         let selection_marker = if is_marked { "● " } else { "○ " };
         let selection_style = if is_marked {
             Style::default()
-                .fg(rgb(140, 220, 160))
+                .fg(success_color())
                 .add_modifier(Modifier::BOLD)
         } else {
-            Style::default().fg(rgb(90, 90, 90))
+            Style::default().fg(border_color())
         };
 
         let is_current = self.session_is_current(session);
@@ -292,7 +292,7 @@ impl SessionPicker {
             Span::styled(selection_marker, selection_style),
             Span::styled(
                 format!("{} ", session.icon),
-                Style::default().fg(rgb(110, 210, 255)),
+                Style::default().fg(info_color()),
             ),
         ];
         line1_spans.extend(Self::highlight_spans(
@@ -301,11 +301,11 @@ impl SessionPicker {
             name_style,
         ));
         line1_spans.extend([
-            Span::styled(debug_marker, Style::default().fg(rgb(180, 180, 180))),
-            Span::styled(saved_marker, Style::default().fg(rgb(255, 180, 100))),
+            Span::styled(debug_marker, Style::default().fg(system_message_color())),
+            Span::styled(saved_marker, Style::default().fg(warning_color())),
         ]);
         if let Some(ref label) = session.save_label {
-            let label_style = Style::default().fg(rgb(255, 200, 140));
+            let label_style = Style::default().fg(warning_color());
             line1_spans.push(Span::styled("  \"".to_string(), label_style));
             line1_spans.extend(Self::highlight_spans(label, &highlight_tokens, label_style));
             line1_spans.push(Span::styled("\"".to_string(), label_style));
@@ -314,7 +314,7 @@ impl SessionPicker {
             line1_spans.push(Span::styled(
                 format!("  {}", source_badge),
                 Style::default()
-                    .fg(rgb(120, 210, 255))
+                    .fg(info_color())
                     .add_modifier(Modifier::BOLD),
             ));
         }
@@ -323,7 +323,7 @@ impl SessionPicker {
         {
             line1_spans.push(Span::styled(
                 format!("  ☁ {host}"),
-                Style::default().fg(rgb(120, 210, 255)),
+                Style::default().fg(info_color()),
             ));
         }
         if in_batch_restore {
@@ -338,7 +338,7 @@ impl SessionPicker {
             line1_spans.push(Span::styled(
                 "  ◀ current",
                 Style::default()
-                    .fg(rgb(110, 210, 255))
+                    .fg(info_color())
                     .add_modifier(Modifier::BOLD),
             ));
         }
@@ -381,7 +381,7 @@ impl SessionPicker {
             let frames = jcode_tui_render::swarm_gallery::STRIP_SPINNER_FRAMES;
             detail_spans.push(Span::styled(
                 format!("  {} running", frames[spinner_frame % frames.len()]),
-                Style::default().fg(rgb(255, 193, 7)),
+                Style::default().fg(warning_color()),
             ));
         } else {
             let activity = format!("  {active_ago}");
@@ -417,8 +417,8 @@ impl SessionPicker {
         if title_covers_all {
             return (None, false);
         }
-        let label_style = Style::default().fg(rgb(130, 140, 155));
-        let text_style = Style::default().fg(rgb(155, 165, 180));
+        let label_style = Style::default().fg(system_message_color());
+        let text_style = Style::default().fg(system_message_color());
         if let Some(intention) = session.user_intention.as_deref() {
             let lower = intention.to_lowercase();
             if highlight_tokens.iter().any(|t| lower.contains(t.as_str())) {
@@ -456,7 +456,7 @@ impl SessionPicker {
         striped: bool,
         width: usize,
     ) -> ListItem<'static> {
-        let batch_row_bg: Color = rgb(36, 18, 18);
+        let batch_row_bg: Color = user_bg();
         let in_batch_restore = self.crashed_session_ids.contains(&session.id);
         let rows: Vec<_> = self
             .render_session_item_lines_at_frame(session, is_selected, spinner_frame)
@@ -505,7 +505,7 @@ impl SessionPicker {
         if in_batch_restore && !is_selected {
             item = item.style(Style::default().bg(batch_row_bg));
         } else if striped {
-            item = item.style(Style::default().bg(rgb(28, 30, 34)));
+            item = item.style(Style::default().bg(user_bg()));
         }
         item
     }
@@ -536,7 +536,7 @@ impl SessionPicker {
         {
             let line = Line::from(Span::styled(
                 warning.to_string(),
-                Style::default().fg(rgb(255, 200, 100)),
+                Style::default().fg(warning_color()),
             ));
             let line = jcode_tui_render::truncate_line_with_ellipsis_to_width(
                 &line,
@@ -578,8 +578,8 @@ impl SessionPicker {
         } else {
             0..self.items.len()
         };
-        let server_color: Color = rgb(255, 200, 100);
-        let dim: Color = rgb(100, 100, 100);
+        let server_color: Color = warning_color();
+        let dim: Color = dim_color();
         let spinner_frame = Self::running_spinner_frame();
         let spinner = jcode_tui_render::swarm_gallery::STRIP_SPINNER_FRAMES
             [spinner_frame % jcode_tui_render::swarm_gallery::STRIP_SPINNER_FRAMES.len()];
@@ -587,11 +587,11 @@ impl SessionPicker {
         let items: Vec<ListItem> = if let Some(message) = self.loading_message.as_deref() {
             vec![
                 ListItem::new(Line::from(vec![
-                    Span::styled("  ⏳ ", Style::default().fg(rgb(255, 200, 100))),
+                    Span::styled("  ⏳ ", Style::default().fg(warning_color())),
                     Span::styled(
                         message.to_string(),
                         Style::default()
-                            .fg(rgb(220, 220, 220))
+                            .fg(system_message_color())
                             .add_modifier(Modifier::BOLD),
                     ),
                 ])),
@@ -607,7 +607,7 @@ impl SessionPicker {
                 ListItem::new(Line::from(vec![Span::styled(
                     "  No other active sessions",
                     Style::default()
-                        .fg(rgb(220, 220, 220))
+                        .fg(system_message_color())
                         .add_modifier(Modifier::BOLD),
                 )])),
                 ListItem::new(Line::from(vec![Span::styled(
@@ -668,7 +668,7 @@ impl SessionPicker {
                             ListItem::new(vec![line1])
                         }
                         PickerItem::SavedHeader { session_count } => {
-                            let saved_color: Color = rgb(255, 180, 100);
+                            let saved_color: Color = warning_color();
                             let line1 = Line::from(vec![
                                 Span::styled("📌 ", Style::default().fg(saved_color)),
                                 Span::styled(
@@ -714,7 +714,7 @@ impl SessionPicker {
                     " loading sessions "
                 },
                 Style::default()
-                    .fg(rgb(255, 200, 100))
+                    .fg(warning_color())
                     .add_modifier(Modifier::BOLD),
             ));
         } else if self.filter_mode == jcode_tui_session_picker::SessionFilterMode::Active {
@@ -733,63 +733,63 @@ impl SessionPicker {
             title_parts.push(Span::styled(
                 format!(" {} active ", working + ready),
                 Style::default()
-                    .fg(rgb(200, 200, 200))
+                    .fg(system_message_color())
                     .add_modifier(Modifier::BOLD),
             ));
             title_parts.push(Span::styled(
                 format!("{}{} working", spinner, working),
-                Style::default().fg(rgb(255, 193, 7)),
+                Style::default().fg(warning_color()),
             ));
-            title_parts.push(Span::styled(" · ", Style::default().fg(rgb(80, 80, 80))));
+            title_parts.push(Span::styled(" · ", Style::default().fg(border_color())));
             title_parts.push(Span::styled(
                 format!("●{} ready", ready),
-                Style::default().fg(rgb(100, 220, 130)),
+                Style::default().fg(success_color()),
             ));
         } else {
             title_parts.push(Span::styled(
                 format!(" {} ", self.visible_sessions.len()),
                 Style::default()
-                    .fg(rgb(200, 200, 200))
+                    .fg(system_message_color())
                     .add_modifier(Modifier::BOLD),
             ));
             title_parts.push(Span::styled(
                 "sessions",
-                Style::default().fg(rgb(120, 120, 120)),
+                Style::default().fg(dim_color()),
             ));
         }
 
         let filter_label = self.filter_mode.label().unwrap_or("all");
         title_parts.push(Span::styled(
             format!("  {}", filter_label),
-            Style::default().fg(rgb(255, 180, 100)),
+            Style::default().fg(warning_color()),
         ));
         // These shortcuts insert search text while editing, so do not advertise
         // them there or let their hint push the query out of a narrow header.
         if !self.search_active {
             title_parts.push(Span::styled(
                 " (s/S filter)",
-                Style::default().fg(rgb(80, 80, 80)),
+                Style::default().fg(border_color()),
             ));
         }
 
         if self.hidden_test_count > 0 && !self.search_active {
             title_parts.push(Span::styled(
                 format!(" (+{} hidden)", self.hidden_test_count),
-                Style::default().fg(rgb(80, 80, 80)),
+                Style::default().fg(border_color()),
             ));
         }
 
         if !self.search_query.is_empty() {
             title_parts.push(Span::styled(
                 format!("  🔍 \"{}\"", self.search_query),
-                Style::default().fg(rgb(186, 139, 255)),
+                Style::default().fg(accent_color()),
             ));
         }
 
         if self.selection_count() > 0 {
             title_parts.push(Span::styled(
                 format!("  ✓ {} selected", self.selection_count()),
-                Style::default().fg(rgb(140, 220, 160)),
+                Style::default().fg(success_color()),
             ));
         }
 
@@ -866,10 +866,10 @@ impl SessionPicker {
         };
         let help = Self::fit_footer_help(&help_segments, area.width.saturating_sub(2) as usize);
 
-        let border_dim: Color = rgb(70, 70, 70);
-        let border_focus: Color = rgb(130, 130, 160);
-        let border_color = if self.search_busy_visible() && self.search_selection.following() {
-            rgb(220, 180, 100)
+        let border_dim: Color = dim_color();
+        let border_focus: Color = border_color();
+        let pane_border_color = if self.search_busy_visible() && self.search_selection.following() {
+            warning_color()
         } else if self.focus == PaneFocus::Sessions {
             border_focus
         } else {
@@ -901,18 +901,18 @@ impl SessionPicker {
                     .title(Line::from(title_parts))
                     .title_bottom(Line::from(Span::styled(
                         help,
-                        Style::default().fg(rgb(80, 80, 80)),
+                        Style::default().fg(border_color()),
                     )))
-                    .border_style(Style::default().fg(border_color)),
+                    .border_style(Style::default().fg(pane_border_color)),
             )
             .highlight_style(if self.onboarding_start_new_highlighted() {
                 // Focus is on the onboarding "Start a new session" row; dim the
                 // list selection so only one row reads as active.
-                Style::default().fg(rgb(150, 150, 160))
+                Style::default().fg(dim_color())
             } else {
                 Style::default()
-                    .fg(rgb(140, 220, 160))
-                    .bg(rgb(36, 43, 42))
+                    .fg(success_color())
+                    .bg(user_bg())
                     .add_modifier(Modifier::BOLD)
             });
 
@@ -967,12 +967,12 @@ impl SessionPicker {
         let names = info.display_names.join(", ");
         let body = vec![
             Line::from(vec![
-                Span::styled("💥 ", Style::default().fg(rgb(255, 140, 140))),
+                Span::styled("💥 ", Style::default().fg(error_color())),
                 Span::styled(names, Style::default().fg(Color::White)),
             ]),
             Line::from(vec![Span::styled(
                 "Press R (or B) to restore only this guessed recent group.",
-                Style::default().fg(rgb(180, 180, 180)),
+                Style::default().fg(system_message_color()),
             )]),
         ];
 
@@ -982,7 +982,7 @@ impl SessionPicker {
                     .title(title)
                     .borders(Borders::ALL)
                     .border_type(BorderType::Rounded)
-                    .border_style(Style::default().fg(rgb(255, 140, 140))),
+                    .border_style(Style::default().fg(error_color())),
             )
             .wrap(Wrap { trim: false });
         frame.render_widget(block, area);

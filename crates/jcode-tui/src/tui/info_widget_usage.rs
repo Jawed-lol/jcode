@@ -1,6 +1,10 @@
 use super::frame::{self, Framed};
 use super::{InfoWidgetData, UsageInfo, UsageProvider};
 use crate::tui::color_support::rgb;
+use jcode_tui_style::theme::{
+    border_color, dim_color, error_color, info_color, success_color, system_message_color,
+    warning_color,
+};
 use ratatui::prelude::*;
 use unicode_width::UnicodeWidthStr;
 

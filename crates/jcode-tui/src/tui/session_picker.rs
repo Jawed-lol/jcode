@@ -10,7 +10,8 @@ use super::color_support::rgb;
 use crate::session::{CrashedSessionsInfo, Session};
 use crate::tui::DisplayMessage;
 use jcode_tui_style::theme::{
-    accent_color, ai_text, border_color, dim_color, selection_bg_color, user_bg, warning_color,
+    accent_color, ai_text, asap_color, border_color, dim_color, error_color, info_color,
+    selection_bg_color, success_color, system_message_color, user_bg, warning_color,
 };
 #[cfg(test)]
 use crate::tui::markdown;

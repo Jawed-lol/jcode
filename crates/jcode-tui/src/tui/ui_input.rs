@@ -28,7 +28,7 @@ use crate::tui::session_facts;
 use ratatui::{prelude::*, style::Modifier, widgets::Paragraph};
 
 fn shell_mode_color() -> Color {
-    rgb(110, 214, 151)
+    success_color()
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
