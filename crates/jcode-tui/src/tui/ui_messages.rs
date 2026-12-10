@@ -676,27 +676,27 @@ pub(crate) fn render_overnight_message(
     let (icon, border_color, status_color, text_color) = match card.status.as_str() {
         "completed" => (
             "✓",
-            rgb(90, 190, 120),
-            rgb(130, 225, 155),
-            rgb(220, 246, 226),
+            success_color(),
+            success_color(),
+            success_color(),
         ),
         "failed" => (
             "✗",
-            rgb(220, 100, 100),
-            rgb(255, 150, 150),
-            rgb(255, 225, 225),
+            error_color(),
+            error_color(),
+            error_color(),
         ),
         "cancel requested" | "cancelling" => (
             "◌",
-            rgb(255, 193, 94),
-            rgb(255, 214, 120),
-            rgb(255, 241, 214),
+            warning_color(),
+            warning_color(),
+            warning_color(),
         ),
         _ => (
             "◌",
-            rgb(158, 135, 255),
-            rgb(198, 184, 255),
-            rgb(232, 228, 255),
+            accent_color(),
+            accent_color(),
+            accent_color(),
         ),
     };
     let border_style = Style::default().fg(border_color);
@@ -705,7 +705,7 @@ pub(crate) fn render_overnight_message(
     let label_style = Style::default().fg(dim_color());
     let dim_style = Style::default().fg(dim_color()).dim();
     let filled_style = Style::default().fg(status_color);
-    let empty_style = Style::default().fg(rgb(70, 68, 95));
+    let empty_style = Style::default().fg(dim_color());
 
     let max_box_width = if centered {
         (width.saturating_sub(4) as usize).min(120)
@@ -1676,7 +1676,7 @@ fn push_todo_count_pips(
     };
 
     for _ in 0..done_pips {
-        spans.push(Span::styled("●", Style::default().fg(rgb(100, 180, 100))));
+        spans.push(Span::styled("●", Style::default().fg(success_color())));
     }
     let self_pips = if self_active == 0 || in_progress == 0 {
         0
@@ -1686,13 +1686,13 @@ fn push_todo_count_pips(
             .min(active_pips)
     };
     for _ in 0..self_pips {
-        spans.push(Span::styled("●", Style::default().fg(rgb(255, 200, 100))));
+        spans.push(Span::styled("●", Style::default().fg(warning_color())));
     }
     for _ in self_pips..active_pips {
         spans.push(Span::styled("●", Style::default().fg(asap_color())));
     }
     for _ in 0..open_pips {
-        spans.push(Span::styled("○", Style::default().fg(rgb(90, 90, 105))));
+        spans.push(Span::styled("○", Style::default().fg(dim_color())));
     }
 }
 
@@ -2733,11 +2733,11 @@ fn render_scheduled_session_message(
     .max(20);
     let inner_width = max_box_width.saturating_sub(4).max(1);
 
-    let border_style = Style::default().fg(rgb(120, 180, 255));
-    let status_style = Style::default().fg(rgb(186, 220, 255)).bold();
+    let border_style = Style::default().fg(info_color());
+    let status_style = Style::default().fg(info_color()).bold();
     let label_style = Style::default().fg(dim_color());
-    let body_style = Style::default().fg(rgb(225, 232, 245));
-    let meta_style = Style::default().fg(rgb(170, 200, 255));
+    let body_style = Style::default().fg(system_message_color());
+    let meta_style = Style::default().fg(info_color());
 
     let mut box_content = vec![Line::from(Span::styled(
         "This scheduled task is now active in this session.",
@@ -2877,11 +2877,11 @@ fn render_scheduled_tool_message(msg: &DisplayMessage, width: u16) -> Option<Vec
     .max(20);
     let inner_width = max_box_width.saturating_sub(4).max(1);
 
-    let border_style = Style::default().fg(rgb(140, 180, 255));
-    let status_style = Style::default().fg(rgb(186, 220, 255)).bold();
+    let border_style = Style::default().fg(info_color());
+    let status_style = Style::default().fg(info_color()).bold();
     let label_style = Style::default().fg(dim_color());
-    let body_style = Style::default().fg(rgb(225, 232, 245));
-    let meta_style = Style::default().fg(rgb(170, 200, 255));
+    let body_style = Style::default().fg(system_message_color());
+    let meta_style = Style::default().fg(info_color());
 
     let mut box_content = vec![Line::from(Span::styled(
         format!("Will run {}.", parsed.when),
@@ -3272,7 +3272,7 @@ fn render_compact_swarm_background_progress(
     let text = fraction
         .map(|fraction| format!("● {label} · {fraction}"))
         .unwrap_or_else(|| format!("● {label}"));
-    render_compact_swarm_operation_line(&text, width, rgb(255, 214, 120))
+    render_compact_swarm_operation_line(&text, width, warning_color())
 }
 
 fn render_compact_swarm_background_completion(
@@ -3286,17 +3286,17 @@ fn render_compact_swarm_background_completion(
     let (text, color) = if parsed.status.starts_with('✓') {
         (
             format!("✓ {label} · {}", parsed.duration),
-            rgb(120, 210, 140),
+            success_color(),
         )
     } else if parsed.status.starts_with('✗') {
         (
             format!("✗ {label} · failed after {}", parsed.duration),
-            rgb(255, 150, 150),
+            error_color(),
         )
     } else {
         (
             format!("● {label} · {}", parsed.duration),
-            rgb(255, 214, 120),
+            warning_color(),
         )
     };
     render_compact_swarm_operation_line(&text, width, color)
@@ -3305,7 +3305,7 @@ fn render_compact_swarm_background_completion(
 fn render_compact_swarm_operation_line(text: &str, width: u16, color: Color) -> Vec<Line<'static>> {
     let mut lines = vec![super::truncate_line_with_ellipsis_to_width(
         &Line::from(vec![
-            Span::styled("🐝 ", Style::default().fg(rgb(255, 200, 100))),
+            Span::styled("🐝 ", Style::default().fg(warning_color())),
             Span::styled(text.to_string(), Style::default().fg(color)),
         ]),
         width.max(1) as usize,
@@ -3381,12 +3381,12 @@ fn render_background_task_progress_message(
     width: u16,
 ) -> Vec<Line<'static>> {
     let centered = markdown::center_code_blocks();
-    let border_color = rgb(255, 193, 94);
+    let border_color = warning_color();
     let border_style = Style::default().fg(border_color);
     let label_style = Style::default().fg(dim_color());
-    let text_style = Style::default().fg(rgb(255, 241, 214));
-    let filled_style = Style::default().fg(rgb(255, 214, 120));
-    let empty_style = Style::default().fg(rgb(94, 82, 62));
+    let text_style = Style::default().fg(warning_color());
+    let filled_style = Style::default().fg(warning_color());
+    let empty_style = Style::default().fg(dim_color());
 
     let max_box_width = if centered {
         (width.saturating_sub(4) as usize).min(120)
@@ -3437,12 +3437,12 @@ fn render_background_task_progress_message(
 
 fn swarm_notification_style(title: Option<&str>) -> (&'static str, Color, Color) {
     match title.unwrap_or_default() {
-        t if t.starts_with("DM from ") => ("✉", rgb(120, 180, 255), rgb(214, 232, 255)),
-        t if t.starts_with('#') => ("#", rgb(90, 210, 200), rgb(214, 247, 244)),
-        t if t.starts_with("Broadcast") => ("📣", rgb(255, 193, 94), rgb(255, 240, 214)),
-        t if t.starts_with("Shared context") => ("🧠", rgb(120, 210, 160), rgb(221, 247, 232)),
-        t if t.starts_with("File activity") => ("⚠", rgb(255, 160, 120), rgb(255, 228, 214)),
-        t if t.starts_with("Task") => ("⚑", rgb(130, 184, 255), rgb(220, 236, 255)),
+        t if t.starts_with("DM from ") => ("✉", info_color(), info_color()),
+        t if t.starts_with('#') => ("#", info_color(), info_color()),
+        t if t.starts_with("Broadcast") => ("📣", warning_color(), warning_color()),
+        t if t.starts_with("Shared context") => ("🧠", success_color(), success_color()),
+        t if t.starts_with("File activity") => ("⚠", warning_color(), warning_color()),
+        t if t.starts_with("Task") => ("⚑", info_color(), info_color()),
         // U+2261 IDENTICAL TO, not U+2630 TRIGRAM FOR HEAVEN: the trigram
         // changed from narrow to wide in Unicode 16, so terminals with newer
         // width tables (kitty >= 0.40) render it 2 cells wide while
@@ -3450,8 +3450,8 @@ fn swarm_notification_style(title: Option<&str>) -> (&'static str, Color, Color)
         // disagreement shears every row it appears on (issue seen 2026-07-02:
         // info-widget borders pushed off-screen). Stick to glyphs whose width
         // is stable across Unicode versions.
-        t if t.starts_with("Plan") => ("≡", rgb(186, 139, 255), rgb(238, 228, 255)),
-        _ => ("◦", rgb(160, 160, 180), rgb(225, 225, 235)),
+        t if t.starts_with("Plan") => ("≡", accent_color(), accent_color()),
+        _ => ("◦", dim_color(), system_message_color()),
     }
 }
 
@@ -3636,7 +3636,7 @@ fn compact_swarm_notification(title: &str) -> Option<CompactSwarmNotification<'_
     let sender = sender.trim();
     let sender = crate::id::extract_session_name(sender).unwrap_or(sender);
     let text_color = if title.starts_with("File conflict") {
-        rgb(255, 190, 150)
+        warning_color()
     } else if file_activity {
         dim_color()
     } else {
@@ -4117,11 +4117,11 @@ fn render_compact_plan_graph(title: &str, content: &str, width: u16) -> Option<V
     let centered = markdown::center_code_blocks();
     let body_width = width.saturating_sub(3).max(1) as usize;
     let mut lines = vec![Line::from(vec![
-        Span::styled("🐝 ", Style::default().fg(rgb(255, 200, 100))),
-        Span::styled("Plan", Style::default().fg(rgb(186, 139, 255)).bold()),
+        Span::styled("🐝 ", Style::default().fg(warning_color())),
+        Span::styled("Plan", Style::default().fg(accent_color()).bold()),
         Span::styled(
             format!(" · {version}"),
-            Style::default().fg(rgb(150, 150, 160)),
+            Style::default().fg(dim_color()),
         ),
     ])];
     let mut fill_rows = 0usize;
@@ -4154,11 +4154,11 @@ fn render_compact_plan_update(
     title.strip_prefix("Plan · ")?;
     let mut lines = vec![super::truncate_line_with_ellipsis_to_width(
         &Line::from(vec![
-            Span::styled("🐝 ", Style::default().fg(rgb(255, 200, 100))),
-            Span::styled("Plan", Style::default().fg(rgb(186, 139, 255)).bold()),
+            Span::styled("🐝 ", Style::default().fg(warning_color())),
+            Span::styled("Plan", Style::default().fg(accent_color()).bold()),
             Span::styled(
                 format!(" · {}", content.trim()),
-                Style::default().fg(rgb(225, 225, 235)),
+                Style::default().fg(system_message_color()),
             ),
         ]),
         width.max(1) as usize,

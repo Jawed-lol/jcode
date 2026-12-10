@@ -2,6 +2,10 @@ use super::frame::{self, Framed};
 use super::{BackgroundInfo, InfoWidgetData, SwarmInfo, clip};
 use crate::protocol::SwarmMemberStatus;
 use crate::tui::color_support::rgb;
+use jcode_tui_style::theme::{
+    accent_color, border_color, dim_color, error_color, success_color, system_message_color,
+    warning_color,
+};
 use ratatui::prelude::*;
 use unicode_width::UnicodeWidthStr;
 
@@ -25,10 +29,10 @@ pub(super) fn render_swarm_widget(data: &InfoWidgetData, inner: Rect) -> Framed 
         && let Some(status) = &info.subagent_status
     {
         lines.push(Line::from(vec![
-            Span::styled("▶ ", Style::default().fg(rgb(255, 200, 100))),
+            Span::styled("▶ ", Style::default().fg(warning_color())),
             Span::styled(
                 clip(status, inner.width.saturating_sub(4) as usize),
-                Style::default().fg(rgb(200, 200, 210)),
+                Style::default().fg(system_message_color()),
             ),
         ]));
     }
@@ -84,7 +88,7 @@ pub(super) fn render_background_widget(data: &InfoWidgetData, inner: Rect) -> Fr
         rows.push(Line::from(frame::dim("Awaiting task details")));
     }
     let mut framed = Framed::body(rows).title(Line::from(vec![
-        Span::styled("⏳ ", Style::default().fg(rgb(180, 140, 255))),
+        Span::styled("⏳ ", Style::default().fg(accent_color())),
         frame::label(summary),
     ]));
     if hidden > 0 {
@@ -131,15 +135,15 @@ fn swarm_member_label(member: &SwarmMemberStatus) -> String {
 
 fn swarm_status_style(status: &str) -> (Color, &'static str) {
     match status {
-        "spawned" => (rgb(140, 140, 150), "○"),
-        "ready" => (rgb(120, 180, 120), "●"),
-        "running" => (rgb(255, 200, 100), "▶"),
-        "blocked" => (rgb(255, 170, 80), "⏸"),
-        "failed" => (rgb(255, 100, 100), "✗"),
-        "completed" => (rgb(100, 200, 100), "✓"),
-        "stopped" => (rgb(140, 140, 150), "■"),
-        "crashed" => (rgb(255, 80, 80), "!"),
-        _ => (rgb(140, 140, 150), "·"),
+        "spawned" => (dim_color(), "○"),
+        "ready" => (success_color(), "●"),
+        "running" => (warning_color(), "▶"),
+        "blocked" => (warning_color(), "⏸"),
+        "failed" => (error_color(), "✗"),
+        "completed" => (success_color(), "✓"),
+        "stopped" => (dim_color(), "■"),
+        "crashed" => (error_color(), "!"),
+        _ => (dim_color(), "·"),
     }
 }
 
@@ -162,21 +166,21 @@ fn swarm_member_line(member: &SwarmMemberStatus, max_width: usize) -> Line<'stat
     Line::from(vec![
         Span::styled(
             role_prefix.to_string(),
-            Style::default().fg(rgb(255, 200, 100)),
+            Style::default().fg(warning_color()),
         ),
         Span::styled(format!("{} ", icon), Style::default().fg(color)),
-        Span::styled(line_text, Style::default().fg(rgb(140, 140, 150))),
+        Span::styled(line_text, Style::default().fg(dim_color())),
     ])
 }
 
 fn render_swarm_stats_line(info: &SwarmInfo) -> Line<'static> {
     let mut stats_parts: Vec<Span> =
-        vec![Span::styled("🐝 ", Style::default().fg(rgb(255, 200, 100)))];
+        vec![Span::styled("🐝 ", Style::default().fg(warning_color()))];
 
     if info.session_count > 0 {
         stats_parts.push(Span::styled(
             format!("{}s", info.session_count),
-            Style::default().fg(rgb(160, 160, 170)),
+            Style::default().fg(dim_color()),
         ));
     }
     Line::from(stats_parts)
@@ -184,10 +188,10 @@ fn render_swarm_stats_line(info: &SwarmInfo) -> Line<'static> {
 
 fn render_swarm_name_line(name: &str, max_name_len: usize) -> Line<'static> {
     Line::from(vec![
-        Span::styled("  · ", Style::default().fg(rgb(100, 100, 110))),
+        Span::styled("  · ", Style::default().fg(border_color())),
         Span::styled(
             clip(name, max_name_len),
-            Style::default().fg(rgb(140, 140, 150)),
+            Style::default().fg(dim_color()),
         ),
     ])
 }
@@ -197,17 +201,17 @@ fn render_background_lines(info: &BackgroundInfo, width: usize) -> Vec<Line<'sta
         return Vec::new();
     };
     let mut lines = vec![Line::from(vec![
-        Span::styled("⏳ ", Style::default().fg(rgb(180, 140, 255))),
-        Span::styled(summary, Style::default().fg(rgb(160, 160, 170))),
+        Span::styled("⏳ ", Style::default().fg(accent_color())),
+        Span::styled(summary, Style::default().fg(dim_color())),
     ])];
     let (rows, hidden) = background_task_rows(info, width, "  ", COMPACT_MAX_TASK_ROWS);
     lines.extend(rows);
     if hidden > 0 {
         lines.push(Line::from(vec![
-            Span::styled("   ", Style::default().fg(rgb(100, 100, 110))),
+            Span::styled("   ", Style::default().fg(border_color())),
             Span::styled(
                 format!("+{} more", hidden),
-                Style::default().fg(rgb(140, 140, 150)),
+                Style::default().fg(dim_color()),
             ),
         ]));
     }
@@ -268,8 +272,8 @@ fn background_task_rows(
         };
         lines.push(Line::from(vec![
             Span::raw(indent),
-            Span::styled("◌ ", Style::default().fg(rgb(180, 140, 255))),
-            Span::styled(row_text, Style::default().fg(rgb(180, 180, 190))),
+            Span::styled("◌ ", Style::default().fg(accent_color())),
+            Span::styled(row_text, Style::default().fg(system_message_color())),
         ]));
     }
 
@@ -284,11 +288,11 @@ pub(crate) fn background_task_row_line(
 ) -> Line<'static> {
     use crate::tui::BackgroundTaskRowStatus as Status;
     const BAR_WIDTH: usize = 6;
-    let dim = rgb(110, 110, 120);
+    let dim = border_color();
     let (icon, task_color, percent) = match task.status {
         Status::Running => (
             "◌",
-            rgb(180, 140, 255),
+            accent_color(),
             task.percent.unwrap_or(0.0).clamp(0.0, 100.0),
         ),
         Status::Completed => ("✓", Color::Green, 100.0),
@@ -328,7 +332,7 @@ pub(crate) fn background_task_row_line(
     Line::from(vec![
         Span::styled(icon, Style::default().fg(task_color)),
         Span::raw(" "),
-        Span::styled(label, Style::default().fg(rgb(190, 190, 200))),
+        Span::styled(label, Style::default().fg(system_message_color())),
         Span::raw("  "),
         Span::styled(active_bar, Style::default().fg(task_color)),
         Span::styled(remaining_bar, Style::default().fg(dim)),
@@ -508,14 +512,14 @@ fn render_swarm_dock(info: &SwarmInfo, inner: Rect) -> Framed {
             Style::default().fg(accent),
         )];
         if star {
-            spans.push(Span::styled("★ ", Style::default().fg(rgb(255, 200, 100))));
+            spans.push(Span::styled("★ ", Style::default().fg(warning_color())));
         }
         spans.push(Span::styled(
             format!("{label}{}  ", " ".repeat(label_pad)),
             Style::default().fg(if finished {
-                rgb(130, 130, 140)
+                dim_color()
             } else {
-                rgb(210, 210, 220)
+                system_message_color()
             }),
         ));
         let activity = if activity_w >= 4 {
@@ -524,18 +528,18 @@ fn render_swarm_dock(info: &SwarmInfo, inner: Rect) -> Framed {
             String::new()
         };
         let activity_color = if dock_is_attention(&member.status) {
-            rgb(255, 170, 110)
+            warning_color()
         } else if finished {
-            rgb(110, 110, 120)
+            border_color()
         } else {
-            rgb(160, 160, 170)
+            dim_color()
         };
         let activity_len = UnicodeWidthStr::width(activity.as_str());
         spans.push(Span::styled(activity, Style::default().fg(activity_color)));
         if right_w > 0 && activity_w >= 4 {
             let pad = activity_w.saturating_sub(activity_len) + 1;
             spans.push(Span::raw(" ".repeat(pad)));
-            spans.push(Span::styled(right, Style::default().fg(rgb(120, 120, 130))));
+            spans.push(Span::styled(right, Style::default().fg(dim_color())));
         }
         let line = Line::from(spans);
         lines.push(if line.width() <= width {
@@ -545,16 +549,16 @@ fn render_swarm_dock(info: &SwarmInfo, inner: Rect) -> Framed {
         });
     }
 
-    let mut title = vec![Span::styled("🐝 ", Style::default().fg(rgb(255, 200, 100)))];
+    let mut title = vec![Span::styled("🐝 ", Style::default().fg(warning_color()))];
     if active > 0 {
         title.push(Span::styled(
             format!("{active}/{} active", members.len()),
-            Style::default().fg(rgb(255, 200, 100)),
+            Style::default().fg(warning_color()),
         ));
     } else if finished == members.len() {
         title.push(Span::styled(
             format!("{finished} done"),
-            Style::default().fg(rgb(100, 200, 100)),
+            Style::default().fg(success_color()),
         ));
     } else {
         title.push(frame::dim(format!("{} idle", members.len())));
@@ -564,7 +568,7 @@ fn render_swarm_dock(info: &SwarmInfo, inner: Rect) -> Framed {
     if attention > 0 {
         framed = framed.title_right(Span::styled(
             format!("⚠ {attention}"),
-            Style::default().fg(rgb(255, 170, 80)).bold(),
+            Style::default().fg(warning_color()).bold(),
         ));
     }
 

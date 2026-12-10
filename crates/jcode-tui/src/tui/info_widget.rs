@@ -38,6 +38,10 @@ mod usage_render;
 use super::info_widget_overview::{InfoPageKind, compute_page_layout};
 use super::workspace_map::VisibleWorkspaceRow;
 use crate::ambient::AmbientStatus;
+use jcode_tui_style::theme::{
+    accent_color, asap_color, border_color, dim_color, error_color, info_color, success_color,
+    system_message_color, user_bg, warning_color,
+};
 pub use crate::memory_types::{
     InjectedMemoryItem, MemoryActivity, MemoryEvent, MemoryEventKind, MemoryState, PipelineState,
     StepResult, StepStatus,
@@ -1396,7 +1400,7 @@ fn render_single_widget(frame: &mut Frame, placement: &WidgetPlacement, data: &I
     let block = Block::default()
         .borders(Borders::ALL)
         .border_type(BorderType::Rounded)
-        .border_style(Style::default().fg(rgb(70, 70, 80)).dim());
+        .border_style(Style::default().fg(border_color()).dim());
     let inner = block.inner(rect);
 
     // Diagrams need special handling - render image instead of text
@@ -1605,9 +1609,9 @@ fn render_overview_framed(data: &InfoWidgetData, inner: Rect) -> Option<Framed> 
                 dots.push(Span::raw(" "));
             }
             if i == page_index {
-                dots.push(Span::styled("●", Style::default().fg(rgb(170, 170, 180))));
+                dots.push(Span::styled("●", Style::default().fg(dim_color())));
             } else {
-                dots.push(Span::styled("○", Style::default().fg(rgb(100, 100, 110))));
+                dots.push(Span::styled("○", Style::default().fg(border_color())));
             }
         }
         framed = framed.footer_right(Line::from(dots));
@@ -1814,9 +1818,9 @@ fn render_compaction_widget(data: &InfoWidgetData, inner: Rect) -> Framed {
         return Framed::default();
     };
     let title_color = if info.is_compacting {
-        rgb(255, 220, 140)
+        asap_color()
     } else {
-        rgb(110, 210, 140)
+        success_color()
     };
     let status = if info.is_compacting {
         "compacting"
@@ -1840,7 +1844,7 @@ fn render_compaction_widget(data: &InfoWidgetData, inner: Rect) -> Framed {
     };
     Framed::body(vec![Line::from(Span::styled(
         clip(&detail, inner.width as usize),
-        Style::default().fg(rgb(180, 180, 190)),
+        Style::default().fg(system_message_color()),
     ))])
     .title(Line::from(vec![
         frame::label("Compaction "),
@@ -1865,8 +1869,8 @@ fn render_ambient_widget(data: &InfoWidgetData, inner: Rect) -> Framed {
     }
 
     let mut lines: Vec<Line> = Vec::new();
-    let dim = rgb(100, 100, 110);
-    let label_color = rgb(140, 140, 150);
+    let dim = border_color();
+    let label_color = dim_color();
     let max_w = inner.width.saturating_sub(2) as usize;
     let next_due = if matches!(info.status, AmbientStatus::Disabled) && info.reminder_count > 0 {
         info.next_reminder_wake.as_ref()
@@ -1879,12 +1883,12 @@ fn render_ambient_widget(data: &InfoWidgetData, inner: Rect) -> Framed {
 
     // Status line with icon
     let (icon, status_text, status_color) = match &info.status {
-        AmbientStatus::Idle => ("○", "Idle".to_string(), rgb(120, 120, 130)),
+        AmbientStatus::Idle => ("○", "Idle".to_string(), dim_color()),
         AmbientStatus::Running { detail } => {
-            ("●", format!("Running: {}", detail), rgb(100, 200, 100))
+            ("●", format!("Running: {}", detail), success_color())
         }
         AmbientStatus::Scheduled { .. } => {
-            ("◐", "Waiting for next run".to_string(), rgb(140, 180, 255))
+            ("◐", "Waiting for next run".to_string(), info_color())
         }
         AmbientStatus::Paused { reason } => (
             "⏸",
@@ -1892,12 +1896,12 @@ fn render_ambient_widget(data: &InfoWidgetData, inner: Rect) -> Framed {
                 "Paused: {}",
                 clip(reason, inner.width.saturating_sub(12) as usize)
             ),
-            rgb(255, 200, 100),
+            warning_color(),
         ),
         AmbientStatus::Disabled if info.reminder_count > 0 => (
             "⏰",
             "Scheduled tasks active".to_string(),
-            rgb(140, 180, 255),
+            info_color(),
         ),
         AmbientStatus::Disabled => ("○", "Not running".to_string(), dim),
     };
@@ -1905,7 +1909,7 @@ fn render_ambient_widget(data: &InfoWidgetData, inner: Rect) -> Framed {
     // Status is the headline: it lives on the top border.
     let title = Line::from(vec![
         Span::styled(format!("{} ", icon), Style::default().fg(status_color)),
-        Span::styled(status_text, Style::default().fg(rgb(180, 180, 190)).bold()),
+        Span::styled(status_text, Style::default().fg(system_message_color()).bold()),
     ]);
 
     // Scheduled tasks count
@@ -2058,7 +2062,7 @@ pub(super) fn startup_usage_lines(width: u16) -> Vec<Line<'static>> {
         .map(|text| {
             Line::from(Span::styled(
                 clip(text, width as usize),
-                Style::default().fg(rgb(140, 140, 150)),
+                Style::default().fg(dim_color()),
             ))
         })
         .collect()
@@ -2135,13 +2139,13 @@ fn format_event_for_expanded(
         MemoryEventKind::EmbeddingComplete { latency_ms, hits } => (
             "→",
             clip(&format!("{} hits ({}ms)", hits, latency_ms), max_width),
-            rgb(140, 180, 255),
+            info_color(),
         ),
         MemoryEventKind::SidecarRelevant { memory_preview } => {
-            ("✓", clip(memory_preview, max_width), rgb(100, 200, 100))
+            ("✓", clip(memory_preview, max_width), success_color())
         }
         MemoryEventKind::MemorySurfaced { memory_preview } => {
-            ("★", clip(memory_preview, max_width), rgb(255, 220, 100))
+            ("★", clip(memory_preview, max_width), warning_color())
         }
         MemoryEventKind::MemoryInjected {
             count,
@@ -2160,54 +2164,54 @@ fn format_event_for_expanded(
                     &format!("{} {} ({}c){}", count, plural, prompt_chars, detail),
                     max_width,
                 ),
-                rgb(140, 210, 255),
+                info_color(),
             )
         }
         MemoryEventKind::MaintenanceComplete { latency_ms } => (
             "🌿",
             clip(&format!("maintained ({}ms)", latency_ms), max_width),
-            rgb(120, 220, 180),
+            success_color(),
         ),
         MemoryEventKind::ExtractionStarted { reason } => (
             "🧠",
             clip(&format!("extracting: {}", reason), max_width),
-            rgb(200, 150, 255),
+            accent_color(),
         ),
         MemoryEventKind::ExtractionComplete { count } => (
             "✓",
             clip(&format!("saved {} memories", count), max_width),
-            rgb(100, 200, 100),
+            success_color(),
         ),
-        MemoryEventKind::Error { message } => ("!", clip(message, max_width), rgb(255, 100, 100)),
+        MemoryEventKind::Error { message } => ("!", clip(message, max_width), error_color()),
         MemoryEventKind::ToolRemembered {
             content, category, ..
         } => (
             "💾",
             clip(&format!("[{}] {}", category, content), max_width),
-            rgb(100, 200, 100),
+            success_color(),
         ),
         MemoryEventKind::ToolRecalled { query, count } => (
             "🔍",
             clip(&format!("{} found for '{}'", count, query), max_width),
-            rgb(140, 180, 255),
+            info_color(),
         ),
         MemoryEventKind::ToolForgot { id } => {
-            ("🗑\u{fe0f}", clip(id, max_width), rgb(255, 170, 100))
+            ("🗑\u{fe0f}", clip(id, max_width), warning_color())
         }
         MemoryEventKind::ToolTagged { id, tags } => (
             "🏷\u{fe0f}",
             clip(&format!("{} +{}", id, tags), max_width),
-            rgb(140, 200, 255),
+            info_color(),
         ),
         MemoryEventKind::ToolLinked { from, to } => (
             "🔗",
             clip(&format!("{} → {}", from, to), max_width),
-            rgb(200, 180, 255),
+            accent_color(),
         ),
         MemoryEventKind::ToolListed { count } => {
-            ("📋", format!("{} memories", count), rgb(140, 140, 150))
+            ("📋", format!("{} memories", count), dim_color())
         }
-        _ => ("·", String::new(), rgb(100, 100, 110)),
+        _ => ("·", String::new(), border_color()),
     }
 }
 

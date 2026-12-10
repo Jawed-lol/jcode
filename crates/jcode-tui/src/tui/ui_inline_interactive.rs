@@ -518,9 +518,9 @@ pub(super) fn model_suggestion_lines(
         let unavailable = route.is_some_and(|r| !r.available);
         let limited = route.is_some_and(|r| route_detail_is_limited(&r.detail));
         let style = if row == selected {
-            Style::default().fg(rgb(255, 213, 128))
+            Style::default().fg(asap_color())
         } else {
-            Style::default().fg(rgb(128, 203, 196))
+            Style::default().fg(ai_text())
         };
         let mut spans = vec![Span::styled(
             format!(
@@ -683,7 +683,7 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
         frame.render_widget(
             Paragraph::new(Line::from(Span::styled(
                 truncate_display(hint, area.width.saturating_sub(1) as usize),
-                Style::default().fg(rgb(120, 120, 150)).italic(),
+                Style::default().fg(dim_color()).italic(),
             ))),
             hint_area,
         );
@@ -698,8 +698,8 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
     let block = Block::default()
         .borders(Borders::ALL)
         .border_type(BorderType::Rounded)
-        .border_style(Style::default().fg(rgb(85, 85, 110)))
-        .style(Style::default().bg(rgb(18, 18, 26)));
+        .border_style(Style::default().fg(border_color()))
+        .style(Style::default().bg(user_bg()));
     frame.render_widget(block.clone(), render_area);
 
     let inner = block.inner(render_area);
@@ -792,17 +792,17 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
     if is_preview {
         header_spans.push(Span::styled(
             picker.preview_submit_hint(),
-            Style::default().fg(rgb(60, 60, 80)).italic(),
+            Style::default().fg(dim_color()).italic(),
         ));
     } else {
         header_spans.push(Span::styled(
             picker.active_submit_hint(),
-            Style::default().fg(rgb(60, 60, 80)),
+            Style::default().fg(dim_color()),
         ));
         if picker.shows_default_shortcut_hint() {
             header_spans.push(Span::styled(
                 "  Ctrl-O=set default",
-                Style::default().fg(rgb(60, 60, 80)).italic(),
+                Style::default().fg(dim_color()).italic(),
             ));
         }
     }
@@ -827,7 +827,7 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
         lines.push(Line::from(Span::styled(
             format!(" {}", truncate_display(notice.as_str(), notice_width)),
             if *warning {
-                Style::default().fg(rgb(210, 150, 110)).italic()
+                Style::default().fg(warning_color()).italic()
             } else {
                 Style::default().fg(dim_color()).italic()
             },
@@ -876,7 +876,7 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
         spans.push(Span::styled(
             format!(" {} ", marker),
             if unavailable {
-                Style::default().fg(rgb(180, 120, 120)).bold()
+                Style::default().fg(error_color()).bold()
             } else if is_row_selected {
                 Style::default().fg(Color::White).bold()
             } else {
@@ -886,32 +886,32 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
         let display_name = picker_entry_display_name(entry);
         let account_action_color = match &entry.action {
             crate::tui::PickerAction::Account(crate::tui::AccountPickerAction::Add { .. }) => {
-                Some(rgb(140, 220, 170))
+                Some(success_color())
             }
             crate::tui::PickerAction::Account(crate::tui::AccountPickerAction::Replace {
                 ..
-            }) => Some(rgb(240, 200, 120)),
+            }) => Some(warning_color()),
             crate::tui::PickerAction::Account(crate::tui::AccountPickerAction::OpenCenter {
                 ..
-            }) => Some(rgb(150, 190, 255)),
+            }) => Some(info_color()),
             _ => None,
         };
         let mut primary_style = if unavailable {
-            Style::default().fg(rgb(80, 80, 80))
+            Style::default().fg(border_color())
         } else if is_row_selected && col == 0 {
-            Style::default().fg(Color::White).bg(rgb(60, 60, 80)).bold()
+            Style::default().fg(Color::White).bg(dim_color()).bold()
         } else if let Some(color) = account_action_color {
             Style::default().fg(color).bold()
         } else if entry.is_current {
             Style::default().fg(accent_color())
         } else if entry.is_favorite {
-            Style::default().fg(rgb(255, 160, 210)).bold()
+            Style::default().fg(accent_color()).bold()
         } else if entry.recommended {
-            Style::default().fg(rgb(255, 220, 120))
+            Style::default().fg(warning_color())
         } else if entry.old {
-            Style::default().fg(rgb(120, 120, 130))
+            Style::default().fg(dim_color())
         } else {
-            Style::default().fg(rgb(200, 200, 220))
+            Style::default().fg(system_message_color())
         };
 
         if is_account_picker
@@ -974,9 +974,9 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
             };
 
             let state_style = if unavailable {
-                Style::default().fg(rgb(80, 80, 80))
+                Style::default().fg(border_color())
             } else if is_row_selected {
-                Style::default().fg(Color::White).bg(rgb(60, 60, 80)).bold()
+                Style::default().fg(Color::White).bg(dim_color()).bold()
             } else if entry.is_current {
                 Style::default().fg(accent_color()).bold()
             } else if let Some(color) = account_action_color {
@@ -994,7 +994,7 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
                 spans.push(Span::styled(
                     format!("  {}", truncate_display(detail_text.as_str(), detail_width)),
                     if unavailable {
-                        Style::default().fg(rgb(180, 120, 120)).italic()
+                        Style::default().fg(error_color()).italic()
                     } else {
                         Style::default().fg(dim_color())
                     },
@@ -1064,11 +1064,11 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
         let pw = provider_width.saturating_sub(1);
         let provider_display = format!(" {}", pad_left_display(provider_label.as_str(), pw));
         let provider_style = if unavailable {
-            Style::default().fg(rgb(80, 80, 80))
+            Style::default().fg(border_color())
         } else if is_row_selected && col == 1 {
-            Style::default().fg(Color::White).bg(rgb(60, 60, 80)).bold()
+            Style::default().fg(Color::White).bg(dim_color()).bold()
         } else {
-            Style::default().fg(rgb(140, 180, 255))
+            Style::default().fg(info_color())
         };
 
         let via_raw = route
@@ -1077,13 +1077,13 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
         let vw = via_width.saturating_sub(1);
         let via_display = format!(" {}", pad_left_display(via_raw.as_str(), vw));
         let via_style = if unavailable {
-            Style::default().fg(rgb(80, 80, 80))
+            Style::default().fg(border_color())
         } else if is_row_selected && col == 2 {
-            Style::default().fg(Color::White).bg(rgb(60, 60, 80)).bold()
+            Style::default().fg(Color::White).bg(dim_color()).bold()
         } else if is_usage_picker {
-            Style::default().fg(rgb(196, 170, 255))
+            Style::default().fg(accent_color())
         } else {
-            Style::default().fg(rgb(220, 190, 120))
+            Style::default().fg(warning_color())
         };
 
         if is_preview && !is_account_picker {
@@ -1103,7 +1103,7 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
             spans.push(Span::styled(
                 format!("  {}", truncate_display(detail_text.as_str(), detail_width)),
                 if unavailable {
-                    Style::default().fg(rgb(180, 120, 120)).italic()
+                    Style::default().fg(error_color()).italic()
                 } else {
                     Style::default().fg(dim_color())
                 },

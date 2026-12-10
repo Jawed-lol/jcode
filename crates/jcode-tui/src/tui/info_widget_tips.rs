@@ -127,7 +127,6 @@ pub(super) fn render_tips_widget(inner: Rect) -> super::frame::Framed {
 #[cfg(test)]
 mod footer_tests {
     use super::*;
-use jcode_tui_style::theme::{dim_color, warning_color};
 
     #[test]
     fn tip_footer_explains_rotation_not_content() {

@@ -199,44 +199,44 @@ fn render_event_line(ev: &TimelineEvent, width: usize, is_last: bool) -> Line<'s
 
     match ev.kind {
         TimelineEventKind::Intent => {
-            spans.push(Span::styled("● ", Style::default().fg(rgb(130, 170, 250))));
+            spans.push(Span::styled("● ", Style::default().fg(accent_color())));
             let max = width.saturating_sub(2 + reserved).max(4);
             spans.push(Span::styled(
                 clip(&ev.label, max),
-                Style::default().fg(rgb(195, 195, 210)),
+                Style::default().fg(system_message_color()),
             ));
         }
         TimelineEventKind::Edit => {
-            spans.push(Span::styled("│ ", Style::default().fg(rgb(80, 80, 95))));
-            spans.push(Span::styled("✎ ", Style::default().fg(rgb(240, 200, 80))));
+            spans.push(Span::styled("│ ", Style::default().fg(border_color())));
+            spans.push(Span::styled("✎ ", Style::default().fg(asap_color())));
             let text = ev.detail.as_deref().unwrap_or(&ev.label);
             let max = width.saturating_sub(4 + reserved).max(4);
             spans.push(Span::styled(
                 clip(text, max),
-                Style::default().fg(rgb(150, 150, 165)),
+                Style::default().fg(dim_color()),
             ));
         }
         TimelineEventKind::Commit => {
-            spans.push(Span::styled("◆ ", Style::default().fg(rgb(120, 200, 140))));
+            spans.push(Span::styled("◆ ", Style::default().fg(success_color())));
             let mut used = 2usize;
             if let Some(hash) = ev.detail.as_deref() {
                 let hash_disp = format!("{} ", hash);
                 used += hash_disp.chars().count();
                 spans.push(Span::styled(
                     hash_disp,
-                    Style::default().fg(rgb(110, 200, 140)),
+                    Style::default().fg(success_color()),
                 ));
             }
             let max = width.saturating_sub(used + reserved).max(4);
             spans.push(Span::styled(
                 clip(&ev.label, max),
-                Style::default().fg(rgb(185, 185, 195)),
+                Style::default().fg(system_message_color()),
             ));
         }
     }
 
     if is_last {
-        spans.push(Span::styled(NOW_MARKER, Style::default().fg(rgb(255, 200, 100))));
+        spans.push(Span::styled(NOW_MARKER, Style::default().fg(warning_color())));
     }
 
     Line::from(spans)
@@ -253,7 +253,7 @@ pub(super) fn render_timeline_widget(data: &InfoWidgetData, inner: Rect) -> Vec<
     let mut lines: Vec<Line<'static>> = Vec::new();
     lines.push(Line::from(vec![Span::styled(
         "Activity",
-        Style::default().fg(rgb(180, 180, 190)).bold(),
+        Style::default().fg(system_message_color()).bold(),
     )]));
 
     let budget = inner.height.saturating_sub(1).max(1) as usize;
@@ -272,7 +272,7 @@ pub(super) fn render_timeline_widget(data: &InfoWidgetData, inner: Rect) -> Vec<
             1,
             Line::from(vec![Span::styled(
                 format!("  +{} earlier", hidden),
-                Style::default().fg(rgb(100, 100, 115)),
+                Style::default().fg(dim_color()),
             )]),
         );
     }
@@ -302,22 +302,22 @@ pub(super) fn render_timeline_compact(data: &InfoWidgetData) -> Vec<Line<'static
         .unwrap_or("working");
 
     let mut spans = vec![
-        Span::styled("⟳ ", Style::default().fg(rgb(130, 170, 250))),
+        Span::styled("⟳ ", Style::default().fg(accent_color())),
         Span::styled(
             clip(last, 24),
-            Style::default().fg(rgb(185, 185, 200)),
+            Style::default().fg(system_message_color()),
         ),
     ];
     if edits > 0 {
         spans.push(Span::styled(
             format!(" · {} edits", edits),
-            Style::default().fg(rgb(150, 150, 165)),
+            Style::default().fg(dim_color()),
         ));
     }
     if commits > 0 {
         spans.push(Span::styled(
             format!(" · {} commits", commits),
-            Style::default().fg(rgb(120, 200, 140)),
+            Style::default().fg(success_color()),
         ));
     }
     vec![Line::from(spans)]
