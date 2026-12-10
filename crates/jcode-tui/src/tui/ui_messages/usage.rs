@@ -13,7 +13,7 @@ pub(crate) fn render_usage_message(
     if let Some(card) = ProviderCard::parse(&msg.content) {
         return card.render(msg.title.as_deref().unwrap_or("Usage"), width);
     }
-    let border_style = Style::default().fg(rgb(120, 140, 190));
+    let border_style = Style::default().fg(info_color());
     let title = msg.title.as_deref().unwrap_or("Usage");
     // Keep the usual right margin when there is room. The shared box helper
     // needs at least six content cells, so tiny terminals use unboxed rows.
@@ -60,9 +60,9 @@ pub(crate) fn render_usage_message(
 /// Widest a provider card grows. Cards share one width so a stack of them
 /// lines up instead of ending in a ragged right edge.
 const CARD_MAX_WIDTH: usize = 64;
-const LABEL_STYLE: (u8, u8, u8) = (140, 140, 150);
-const VALUE_STYLE: (u8, u8, u8) = (215, 215, 225);
-const ACCENT_STYLE: (u8, u8, u8) = (140, 180, 255);
+const LABEL_STYLE: fn() -> Color = dim_color;
+const VALUE_STYLE: fn() -> Color = system_message_color;
+const ACCENT_STYLE: fn() -> Color = info_color;
 
 /// A per-provider `/usage` card. `App::format_usage_provider_card` writes the
 /// row protocol: a `*level\tstatus` header, then `= label\tpct\treset` gauges,
@@ -244,7 +244,7 @@ impl<'a> ProviderCard<'a> {
                     "ok" => usage_limit_color(100),
                     "warn" => usage_limit_color(50),
                     "crit" => usage_limit_color(0),
-                    "busy" => rgb(ACCENT_STYLE.0, ACCENT_STYLE.1, ACCENT_STYLE.2),
+                    "busy" => ACCENT_STYLE(),
                     _ => dim_color(),
                 },
                 text.to_owned(),
@@ -274,7 +274,7 @@ impl<'a> ProviderCard<'a> {
                 .map(|line| super::truncate_line_with_ellipsis_to_width(line, width))
                 .collect();
         }
-        let border = Style::default().fg(rgb(120, 140, 190));
+        let border = Style::default().fg(info_color());
         let inner = box_width - 6;
         let (top, status_in_border) = card_top_border(title, status.clone(), box_width, border);
         let mut body = Vec::new();
@@ -305,9 +305,9 @@ impl<'a> ProviderCard<'a> {
         use crate::tui::info_widget::LimitBar;
         const MIN_BAR: usize = 6;
         const PERCENT: usize = 10; // " 100% left"
-        let label_style = Style::default().fg(rgb(LABEL_STYLE.0, LABEL_STYLE.1, LABEL_STYLE.2));
-        let value_style = Style::default().fg(rgb(VALUE_STYLE.0, VALUE_STYLE.1, VALUE_STYLE.2));
-        let countdown_style = Style::default().fg(rgb(110, 110, 125));
+        let label_style = Style::default().fg(LABEL_STYLE());
+        let value_style = Style::default().fg(VALUE_STYLE());
+        let countdown_style = Style::default().fg(border_color());
         let countdown = |reset: &str| format!("↻ {reset}");
         let widest = |f: &dyn Fn(&CardRow<'a>) -> Option<usize>| {
             self.rows.iter().filter_map(f).max().unwrap_or(0)
@@ -494,8 +494,8 @@ impl<'a> ProviderCard<'a> {
 
 /// Adapt the recorded-usage summary without changing its plain-text consumers.
 fn activity_summary_lines(today: &str, lifetime: &str, width: usize) -> Vec<Line<'static>> {
-    let label = Style::default().fg(rgb(LABEL_STYLE.0, LABEL_STYLE.1, LABEL_STYLE.2));
-    let value = Style::default().fg(rgb(VALUE_STYLE.0, VALUE_STYLE.1, VALUE_STYLE.2));
+    let label = Style::default().fg(LABEL_STYLE());
+    let value = Style::default().fg(VALUE_STYLE());
     let cached = usage_utilization_style(0.0);
     let parse = |text: &str| {
         let mut cells = vec!["—".to_string(); 5];
@@ -736,7 +736,7 @@ fn note_spans(text: &str) -> Vec<Span<'static>> {
         .filter(|(_, part)| !part.is_empty())
         .map(|(index, part)| {
             let color = if index % 2 == 1 {
-                rgb(ACCENT_STYLE.0, ACCENT_STYLE.1, ACCENT_STYLE.2)
+                ACCENT_STYLE()
             } else {
                 dim_color()
             };
@@ -851,11 +851,11 @@ pub(crate) fn usage_report_lines(raw: &str, width: usize) -> Vec<Line<'static>> 
 
 pub(crate) fn usage_utilization_style(percent: f32) -> Style {
     Style::default().fg(if percent >= 90.0 {
-        Color::Red
+        error_color()
     } else if percent >= 70.0 {
-        rgb(255, 200, 100)
+        warning_color()
     } else {
-        rgb(100, 220, 170)
+        success_color()
     })
 }
 

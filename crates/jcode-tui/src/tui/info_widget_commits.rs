@@ -20,6 +20,9 @@ use super::frame::{self, Framed};
 use super::text::clip;
 use super::{GitInfo, InfoWidgetData, RecentCommit};
 use crate::tui::color_support::rgb;
+use jcode_tui_style::theme::{
+    accent_color, ai_text, dim_color, error_color, info_color, success_color, warning_color,
+};
 use ratatui::prelude::*;
 use unicode_width::UnicodeWidthStr;
 
@@ -91,7 +94,7 @@ fn render_commits_at(data: &InfoWidgetData, inner: Rect, now: i64) -> Framed {
     if unpushed > 0 {
         framed = framed.footer_right(Span::styled(
             format!("↑{unpushed} unpushed"),
-            Style::default().fg(rgb(140, 180, 255)),
+            Style::default().fg(info_color()),
         ));
     }
     let hidden = info.recent_commits.len() - rows;
@@ -105,7 +108,7 @@ fn render_commits_at(data: &InfoWidgetData, inner: Rect, now: i64) -> Framed {
 
 fn commit_line(commit: &RecentCommit, width: usize, now: i64) -> Line<'static> {
     let marker = if commit.unpushed {
-        Span::styled("● ", Style::default().fg(rgb(140, 180, 255)))
+        Span::styled("● ", Style::default().fg(info_color()))
     } else {
         Span::styled("  ", Style::default())
     };
@@ -146,26 +149,26 @@ fn commit_line(commit: &RecentCommit, width: usize, now: i64) -> Line<'static> {
 
     let mut spans = vec![
         marker,
-        Span::styled(hash, Style::default().fg(rgb(200, 170, 90))),
+        Span::styled(hash, Style::default().fg(warning_color())),
         Span::styled(
             subject,
             Style::default().fg(if commit.unpushed {
-                rgb(210, 210, 220)
+                ai_text()
             } else {
-                rgb(160, 160, 170)
+                dim_color()
             }),
         ),
         Span::raw(" ".repeat(pad)),
     ];
     if show_stat && let Some((a, r)) = stat {
         spans.push(Span::raw(" "));
-        spans.push(Span::styled(a, Style::default().fg(rgb(90, 170, 100))));
-        spans.push(Span::styled(r, Style::default().fg(rgb(200, 100, 95))));
+        spans.push(Span::styled(a, Style::default().fg(success_color())));
+        spans.push(Span::styled(r, Style::default().fg(error_color())));
     }
     if show_age {
         spans.push(Span::styled(
             format!(" {age}"),
-            Style::default().fg(rgb(120, 120, 130)),
+            Style::default().fg(dim_color()),
         ));
     }
     let line = Line::from(spans);

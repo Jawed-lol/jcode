@@ -32,9 +32,9 @@ pub(super) fn render_gmail_draft_card(
     let metadata_style = Style::default().fg(dim_color());
     let body_style = Style::default();
     let border_style = if is_error {
-        Style::default().fg(rgb(220, 100, 100))
+        Style::default().fg(error_color())
     } else {
-        Style::default().fg(rgb(210, 105, 95))
+        Style::default().fg(error_color())
     };
 
     let to = tool

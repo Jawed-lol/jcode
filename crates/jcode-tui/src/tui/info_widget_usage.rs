@@ -50,7 +50,7 @@ pub(super) fn render_usage_widget(data: &InfoWidgetData, inner: Rect) -> Framed 
                 format_tokens(info.input_tokens),
                 format_tokens(info.output_tokens)
             ),
-            Style::default().fg(rgb(140, 140, 150)),
+            Style::default().fg(dim_color()),
         )])])
         .title(frame::label("Copilot tokens"))
         .footer(frame::dim(token_output_share(info))),
@@ -60,13 +60,13 @@ pub(super) fn render_usage_widget(data: &InfoWidgetData, inner: Rect) -> Framed 
                 format_tokens(info.input_tokens),
                 format_tokens(info.output_tokens)
             ),
-            Style::default().fg(rgb(140, 140, 150)),
+            Style::default().fg(dim_color()),
         )])])
         .title(Line::from(vec![
-            Span::styled("💰 ", Style::default().fg(rgb(140, 180, 255))),
+            Span::styled("💰 ", Style::default().fg(info_color())),
             Span::styled(
                 format!("${:.4}", info.total_cost),
-                Style::default().fg(rgb(180, 180, 190)).bold(),
+                Style::default().fg(system_message_color()).bold(),
             ),
         ]))
         .footer(frame::dim(cost_rate(info))),
@@ -172,14 +172,14 @@ fn cost_rate(info: &UsageInfo) -> String {
 fn usage_limit_reached_line() -> Line<'static> {
     Line::from(Span::styled(
         "Usage limit reached",
-        Style::default().fg(rgb(255, 190, 80)).bold(),
+        Style::default().fg(warning_color()).bold(),
     ))
 }
 
 fn usage_unavailable_line() -> Line<'static> {
     Line::from(Span::styled(
         "Usage unavailable (refresh pending or failed)",
-        Style::default().fg(rgb(255, 190, 80)),
+        Style::default().fg(warning_color()),
     ))
 }
 
@@ -207,7 +207,7 @@ pub(super) fn render_usage_compact(
                 format_tokens(info.input_tokens),
                 format_tokens(info.output_tokens)
             ),
-            Style::default().fg(rgb(140, 140, 150)),
+            Style::default().fg(dim_color()),
         )])];
     }
 
@@ -238,7 +238,7 @@ pub(super) fn render_usage_compact(
         lines.push(Line::from(vec![Span::styled(
             header,
             Style::default()
-                .fg(rgb(140, 140, 150))
+                .fg(dim_color())
                 .add_modifier(ratatui::style::Modifier::DIM),
         )]));
     }
@@ -336,11 +336,11 @@ pub(crate) fn render_labeled_bar(
 /// Color for a limit with `left_pct` remaining, shared by every usage bar.
 pub(crate) fn limit_color(left_pct: u8) -> Color {
     if left_pct <= 20 {
-        rgb(255, 100, 100)
+        error_color()
     } else if left_pct <= 50 {
-        rgb(255, 200, 100)
+        warning_color()
     } else {
-        rgb(100, 200, 100)
+        success_color()
     }
 }
 
@@ -403,7 +403,7 @@ impl LimitBar<'_> {
                 color,
                 vec![
                     Span::styled(percentage, Style::default().fg(color)),
-                    Span::styled(countdown, Style::default().fg(rgb(110, 110, 125))),
+                    Span::styled(countdown, Style::default().fg(border_color())),
                 ],
             );
         }
@@ -471,9 +471,9 @@ fn bar_line(
     );
 
     let mut spans = vec![
-        Span::styled(padded_label, Style::default().fg(rgb(140, 140, 150))),
+        Span::styled(padded_label, Style::default().fg(dim_color())),
         Span::styled("▰".repeat(filled), Style::default().fg(color)),
-        Span::styled("▱".repeat(empty), Style::default().fg(rgb(50, 50, 60))),
+        Span::styled("▱".repeat(empty), Style::default().fg(border_color())),
     ];
     spans.extend(suffix.into_iter().filter(|span| !span.content.is_empty()));
     Line::from(spans)
@@ -486,12 +486,12 @@ mod tests {
     #[test]
     fn inline_limit_bar_reuses_widget_colors_and_compacts_without_bar() {
         for (left, expected_color) in [
-            (100, rgb(100, 200, 100)),
-            (51, rgb(100, 200, 100)),
-            (50, rgb(255, 200, 100)),
-            (21, rgb(255, 200, 100)),
-            (20, rgb(255, 100, 100)),
-            (0, rgb(255, 100, 100)),
+            (100, success_color()),
+            (51, success_color()),
+            (50, warning_color()),
+            (21, warning_color()),
+            (20, error_color()),
+            (0, error_color()),
         ] {
             for used in [false, true] {
                 let spans = render_inline_limit_bar(left, 4, used);
@@ -603,7 +603,7 @@ mod tests {
 
         assert!(line_text(&left).contains("15% left"));
         assert!(line_text(&used).contains("85% used"));
-        assert_eq!(left.spans[1].style.fg, Some(rgb(255, 100, 100)));
+        assert_eq!(left.spans[1].style.fg, Some(error_color()));
         assert_eq!(used.spans[1].style.fg, left.spans[1].style.fg);
     }
 

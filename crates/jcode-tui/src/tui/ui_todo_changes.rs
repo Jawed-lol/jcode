@@ -231,34 +231,34 @@ fn compute_diff(prev: Option<&[TodoItem]>, next: &[TodoItem]) -> TodoDiff {
 
 fn status_icon(status: &str, blocked: bool) -> (&'static str, Color) {
     if blocked && !matches!(status, "completed" | "cancelled") {
-        return ("⊘", rgb(180, 140, 100));
+        return ("⊘", warning_color());
     }
     match status {
-        "completed" => ("✓", rgb(100, 180, 100)),
-        "in_progress" => ("▶", rgb(255, 200, 100)),
-        "cancelled" => ("✗", rgb(150, 90, 90)),
-        _ => ("○", rgb(120, 120, 130)),
+        "completed" => ("✓", success_color()),
+        "in_progress" => ("▶", warning_color()),
+        "cancelled" => ("✗", error_color()),
+        _ => ("○", dim_color()),
     }
 }
 
 /// Leading marker (glyph + color) and the text color used for a change line.
 fn change_marker(kind: &TodoChangeKind) -> (&'static str, Color, Color) {
     match kind {
-        TodoChangeKind::CompletelyBlocked => ("✋", rgb(225, 165, 90), rgb(225, 165, 90)),
-        TodoChangeKind::Added => ("+", rgb(100, 180, 100), rgb(190, 200, 195)),
-        TodoChangeKind::Removed => ("-", rgb(200, 110, 100), rgb(120, 120, 125)),
+        TodoChangeKind::CompletelyBlocked => ("✋", warning_color(), warning_color()),
+        TodoChangeKind::Added => ("+", success_color(), system_message_color()),
+        TodoChangeKind::Removed => ("-", error_color(), dim_color()),
         TodoChangeKind::StatusChanged { to, blocked } => {
             let (icon, color) = status_icon(to, *blocked);
             let text = if to == "completed" || to == "cancelled" {
-                rgb(120, 120, 130)
+                dim_color()
             } else {
-                rgb(190, 195, 205)
+                system_message_color()
             };
             (icon, color, text)
         }
         TodoChangeKind::ContentEdited { status, blocked } => {
             let (icon, _) = status_icon(status, *blocked);
-            (icon, rgb(150, 150, 160), rgb(180, 185, 195))
+            (icon, dim_color(), system_message_color())
         }
     }
 }
@@ -296,14 +296,14 @@ fn summary_text(diff: &TodoDiff) -> String {
 fn progress_span(diff: &TodoDiff) -> Span<'static> {
     Span::styled(
         format!("  ({}/{})", diff.completed, diff.total),
-        Style::default().fg(rgb(120, 120, 135)),
+        Style::default().fg(dim_color()),
     )
 }
 
 fn header_line(diff: &TodoDiff, width: u16) -> Line<'static> {
     let spans = vec![
         Span::styled("  ↳ ", Style::default().fg(dim_color())),
-        Span::styled(summary_text(diff), Style::default().fg(rgb(150, 155, 170))),
+        Span::styled(summary_text(diff), Style::default().fg(system_message_color())),
         progress_span(diff),
     ];
     super::truncate_line_with_ellipsis_to_width(&Line::from(spans), width as usize)
@@ -364,7 +364,7 @@ pub(super) fn render_todo_change_lines(
                 Span::raw(indent.to_string()),
                 Span::styled(
                     format!("+{} more", remaining),
-                    Style::default().fg(rgb(110, 110, 120)),
+                    Style::default().fg(border_color()),
                 ),
             ]),
             width as usize,

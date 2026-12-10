@@ -8,6 +8,9 @@ use super::frame::{self, Framed};
 use super::text::clip;
 use super::{DirtyFile, GitInfo, InfoWidgetData};
 use crate::tui::color_support::rgb;
+use jcode_tui_style::theme::{
+    accent_color, dim_color, error_color, info_color, success_color, warning_color,
+};
 use ratatui::prelude::*;
 
 /// Maximum file rows before collapsing the rest into a `+N more` row.
@@ -91,7 +94,9 @@ pub(crate) fn is_agent_edited(
 }
 
 /// Color of the agent-edit marker, shared by the rows and the legend.
-pub(super) const AGENT_DOT_COLOR: (u8, u8, u8) = (186, 139, 255);
+pub(super) fn agent_dot_color() -> Color {
+    accent_color()
+}
 
 /// Border legend explaining the agent marker, shown only when at least one
 /// visible row carries it so it never labels something absent.
@@ -108,10 +113,9 @@ pub(super) fn changes_legend(data: &InfoWidgetData, inner_height: u16) -> Option
         .take(rows)
         .any(|f| is_agent_edited(root, &f.path, &data.agent_edited));
     any.then(|| {
-        let (r, g, b) = AGENT_DOT_COLOR;
         Line::from(vec![
-            Span::styled("●", Style::default().fg(rgb(r, g, b))),
-            Span::styled(" agent", Style::default().fg(rgb(130, 130, 145))),
+            Span::styled("●", Style::default().fg(agent_dot_color())),
+            Span::styled(" agent", Style::default().fg(dim_color())),
         ])
     })
 }
@@ -170,11 +174,11 @@ pub(super) fn render_changes_framed(data: &InfoWidgetData, inner: Rect) -> Frame
         framed = framed.title_right(Line::from(vec![
             Span::styled(
                 format!("+{}", info.added_total),
-                Style::default().fg(rgb(90, 170, 100)),
+                Style::default().fg(success_color()),
             ),
             Span::styled(
                 format!(" −{}", info.removed_total),
-                Style::default().fg(rgb(200, 100, 95)),
+                Style::default().fg(error_color()),
             ),
         ]));
     }
@@ -254,7 +258,7 @@ pub(super) fn render_git_widget(data: &InfoWidgetData, inner: Rect) -> Vec<Line<
 
     let hidden = total.saturating_sub(lines.len());
     if hidden > 0 {
-        let dim = Style::default().fg(rgb(100, 100, 115));
+        let dim = Style::default().fg(dim_color());
         let mut spans = vec![Span::styled(format!("  +{hidden} more"), dim)];
         if info.added_total + info.removed_total > 0 {
             let totals = format!("+{} −{} all", info.added_total, info.removed_total);
@@ -264,11 +268,11 @@ pub(super) fn render_git_widget(data: &InfoWidgetData, inner: Rect) -> Vec<Line<
                 spans.push(Span::raw(" ".repeat(pad)));
                 spans.push(Span::styled(
                     format!("+{}", info.added_total),
-                    Style::default().fg(rgb(90, 170, 100)),
+                    Style::default().fg(success_color()),
                 ));
                 spans.push(Span::styled(
                     format!(" −{}", info.removed_total),
-                    Style::default().fg(rgb(200, 100, 95)),
+                    Style::default().fg(error_color()),
                 ));
                 spans.push(Span::styled(" all", dim));
             }
@@ -347,7 +351,7 @@ fn render_dual_git(
         };
         lines.push(Line::from(Span::styled(
             safe(&format!("{label}: {summary}")),
-            Style::default().fg(rgb(140, 180, 255)),
+            Style::default().fg(info_color()),
         )));
         if let RepoState::Ready(info) = state {
             let overflow = info.dirty_total > row_budget;
@@ -396,12 +400,12 @@ fn line_counts(file: &DirtyFile) -> Option<(String, String)> {
 
 fn changes_file_line(file: &DirtyFile, agent: bool, count_w: usize, width: usize) -> Line<'static> {
     let (letter_color, path_color) = match file.status {
-        'A' => (rgb(100, 200, 100), rgb(170, 190, 170)),
-        'D' => (rgb(255, 120, 110), rgb(150, 130, 130)),
-        'R' => (rgb(140, 180, 255), rgb(160, 170, 190)),
-        'U' => (rgb(255, 90, 90), rgb(230, 170, 160)),
-        '?' => (rgb(120, 120, 135), rgb(130, 130, 145)),
-        _ => (rgb(240, 200, 80), rgb(170, 170, 180)),
+        'A' => (success_color(), success_color()),
+        'D' => (error_color(), error_color()),
+        'R' => (info_color(), info_color()),
+        'U' => (error_color(), error_color()),
+        '?' => (dim_color(), dim_color()),
+        _ => (warning_color(), dim_color()),
     };
     // Layout: `M● name   +84 −12`. Counts are dropped before the name gets
     // unreadably short.
@@ -422,10 +426,7 @@ fn changes_file_line(file: &DirtyFile, agent: bool, count_w: usize, width: usize
             Style::default().fg(letter_color).bold(),
         ),
         if agent {
-            Span::styled("●", {
-                let (r, g, b) = AGENT_DOT_COLOR;
-                Style::default().fg(rgb(r, g, b))
-            })
+            Span::styled("●", Style::default().fg(agent_dot_color()))
         } else {
             Span::raw(" ")
         },
@@ -442,9 +443,9 @@ fn changes_file_line(file: &DirtyFile, agent: bool, count_w: usize, width: usize
         let pad = width.saturating_sub(PREFIX + name_len + this_w);
         spans.push(Span::raw(" ".repeat(pad)));
         if !a.is_empty() {
-            spans.push(Span::styled(a, Style::default().fg(rgb(90, 170, 100))));
+            spans.push(Span::styled(a, Style::default().fg(success_color())));
             spans.push(Span::raw(" "));
-            spans.push(Span::styled(r, Style::default().fg(rgb(200, 100, 95))));
+            spans.push(Span::styled(r, Style::default().fg(error_color())));
         }
     }
     Line::from(spans)

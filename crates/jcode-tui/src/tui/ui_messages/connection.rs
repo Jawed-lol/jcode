@@ -68,8 +68,8 @@ pub(crate) fn render_connection_system_message(
         if let Some((status_line, detail, hint)) = parse_connection_retry_message(content) {
             (
                 width_stable_system_title("⚡ reconnecting", "reconnecting"),
-                rgb(255, 193, 94),
-                rgb(255, 220, 140),
+                warning_color(),
+                warning_color(),
                 status_line,
                 Some(detail),
                 hint,
@@ -78,8 +78,8 @@ pub(crate) fn render_connection_system_message(
         {
             (
                 width_stable_system_title("⚡ waiting for reload", "waiting for reload"),
-                rgb(120, 180, 255),
-                rgb(180, 215, 255),
+                info_color(),
+                info_color(),
                 status_line,
                 Some(detail),
                 hint,
@@ -87,8 +87,8 @@ pub(crate) fn render_connection_system_message(
         } else if content.starts_with("⏳ Starting server") {
             (
                 width_stable_system_title("⏳ starting server", "starting server"),
-                rgb(255, 193, 94),
-                rgb(255, 220, 140),
+                warning_color(),
+                warning_color(),
                 "Starting shared server".to_string(),
                 None,
                 None,
@@ -111,8 +111,8 @@ pub(crate) fn render_connection_system_message(
     let border_style = Style::default().fg(border_color);
     let status_style = Style::default().fg(status_color).bold();
     let label_style = Style::default().fg(dim_color());
-    let body_style = Style::default().fg(rgb(225, 232, 245));
-    let hint_style = Style::default().fg(rgb(170, 200, 255));
+    let body_style = Style::default().fg(system_message_color());
+    let hint_style = Style::default().fg(info_color());
     let mut box_content = vec![Line::from(Span::styled(status_line, status_style))];
 
     if let Some(detail) = detail.filter(|detail| !detail.is_empty()) {
