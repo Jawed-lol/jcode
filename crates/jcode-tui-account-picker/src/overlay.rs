@@ -10,21 +10,41 @@ use crate::{AccountPickerCommand, AccountPickerItem, AccountPickerSummary, Accou
 
 #[path = "overlay_render.rs"]
 mod render_support;
+use jcode_tui_style::theme::{
+    accent_color, ai_text, border_color, dim_color, error_color, info_color, pending_color,
+    selection_bg_color, success_color, system_message_color, user_bg, warning_color,
+};
 use render_support::{
     ActionSection, account_count_summary, account_is_active, action_icon, action_kind_badge,
     action_kind_help, action_section, centered_rect, command_preview, compact_item_title, hotkey,
     metric_span, provider_header_line, provider_style, truncate_with_ellipsis,
 };
 
-const PANEL_BG: Color = Color::Rgb(24, 28, 40);
-const PANEL_BORDER: Color = Color::Rgb(90, 95, 110);
-const PANEL_BORDER_ACTIVE: Color = Color::Rgb(120, 140, 190);
-const SECTION_BORDER: Color = Color::Rgb(70, 78, 94);
-const SELECTED_BG: Color = Color::Rgb(38, 42, 56);
-const MUTED: Color = Color::Rgb(140, 146, 163);
-const MUTED_DARK: Color = Color::Rgb(100, 106, 122);
 const OVERLAY_PERCENT_X: u16 = 88;
 const OVERLAY_PERCENT_Y: u16 = 74;
+
+// Role tokens read per call so the active theme is honored at draw time.
+fn panel_bg() -> Color {
+    user_bg()
+}
+fn panel_border() -> Color {
+    border_color()
+}
+fn panel_border_active() -> Color {
+    accent_color()
+}
+fn section_border() -> Color {
+    border_color()
+}
+fn selected_bg() -> Color {
+    selection_bg_color()
+}
+fn muted() -> Color {
+    dim_color()
+}
+fn muted_dark() -> Color {
+    border_color()
+}
 
 #[derive(Debug, Clone)]
 pub struct AccountPicker {
@@ -271,14 +291,14 @@ impl AccountPicker {
             }
         }
 
-        let mut spans = vec![Span::styled("Providers ", Style::default().fg(MUTED_DARK))];
+        let mut spans = vec![Span::styled("Providers ", Style::default().fg(muted_dark()))];
         let mut first = true;
         for provider_id in seen {
             let Some((label, accounts, actions)) = stats.get(&provider_id) else {
                 continue;
             };
             if !first {
-                spans.push(Span::styled(" | ", Style::default().fg(MUTED_DARK)));
+                spans.push(Span::styled(" | ", Style::default().fg(muted_dark())));
             }
             first = false;
             let summary = if *accounts > 0 {
@@ -296,7 +316,7 @@ impl AccountPicker {
         if first {
             spans.push(Span::styled(
                 "No providers available",
-                Style::default().fg(MUTED),
+                Style::default().fg(muted()),
             ));
         }
         Line::from(spans)
@@ -406,18 +426,18 @@ impl AccountPicker {
             .title(format!(" {} ", self.title))
             .title_bottom(Line::from(vec![
                 hotkey(" Enter "),
-                Span::styled(" run  ", Style::default().fg(MUTED_DARK)),
+                Span::styled(" run  ", Style::default().fg(muted_dark())),
                 hotkey(" Up/Down "),
-                Span::styled(" navigate  ", Style::default().fg(MUTED_DARK)),
+                Span::styled(" navigate  ", Style::default().fg(muted_dark())),
                 hotkey(" Click "),
-                Span::styled(" select  ", Style::default().fg(MUTED_DARK)),
+                Span::styled(" select  ", Style::default().fg(muted_dark())),
                 hotkey(" type "),
-                Span::styled(" filter  ", Style::default().fg(MUTED_DARK)),
+                Span::styled(" filter  ", Style::default().fg(muted_dark())),
                 hotkey(" Esc "),
-                Span::styled(" clear / close ", Style::default().fg(MUTED_DARK)),
+                Span::styled(" clear / close ", Style::default().fg(muted_dark())),
             ]))
             .borders(Borders::ALL)
-            .border_style(Style::default().fg(PANEL_BORDER));
+            .border_style(Style::default().fg(panel_border()));
         frame.render_widget(block, area);
 
         let inner = Rect {
@@ -446,10 +466,10 @@ impl AccountPicker {
         self.render_detail_pane(frame, body[1]);
 
         let footer = Paragraph::new(Line::from(vec![
-            Span::styled("Focus ", Style::default().fg(MUTED_DARK)),
+            Span::styled("Focus ", Style::default().fg(muted_dark())),
             Span::styled(
                 "saved accounts stay surfaced here; click actions to focus them, use Left/Right to jump provider groups, or use `/account <provider> settings` for the full text view.",
-                Style::default().fg(MUTED),
+                Style::default().fg(muted()),
             ),
         ]));
         frame.render_widget(footer, rows[2]);
@@ -462,14 +482,14 @@ impl AccountPicker {
                 Style::default().fg(Color::White).bold(),
             ))
             .borders(Borders::ALL)
-            .style(Style::default().bg(PANEL_BG))
-            .border_style(Style::default().fg(SECTION_BORDER));
+            .style(Style::default().bg(panel_bg()))
+            .border_style(Style::default().fg(section_border()));
         let inner = block.inner(area);
         frame.render_widget(block, area);
 
         let lines = vec![
             Line::from(vec![
-                Span::styled("Filter ", Style::default().fg(MUTED_DARK)),
+                Span::styled("Filter ", Style::default().fg(muted_dark())),
                 Span::styled(
                     if self.filter.is_empty() {
                         "type provider or account name".to_string()
@@ -484,7 +504,7 @@ impl AccountPicker {
                 ),
                 Span::styled(
                     format!("  -  {} results", self.filtered.len()),
-                    Style::default().fg(MUTED_DARK),
+                    Style::default().fg(muted_dark()),
                 ),
             ]),
             self.provider_overview_line(),
@@ -511,8 +531,8 @@ impl AccountPicker {
                 Style::default().fg(Color::White).bold(),
             ))
             .borders(Borders::ALL)
-            .style(Style::default().bg(PANEL_BG))
-            .border_style(Style::default().fg(PANEL_BORDER_ACTIVE));
+            .style(Style::default().bg(panel_bg()))
+            .border_style(Style::default().fg(panel_border_active()));
         let list_inner = block.inner(area);
         frame.render_widget(block, area);
         self.last_action_list_area = Some(list_inner);
@@ -529,7 +549,7 @@ impl AccountPicker {
             )));
             lines.push(Line::from(Span::styled(
                 "Try `openai`, `claude`, an account label, `login`, or `default`.",
-                Style::default().fg(MUTED),
+                Style::default().fg(muted()),
             )));
         } else {
             let mut current_provider: Option<&str> = None;
@@ -549,7 +569,7 @@ impl AccountPicker {
                 }
 
                 let row_style = if selected {
-                    Style::default().bg(SELECTED_BG)
+                    Style::default().bg(selected_bg())
                 } else {
                     Style::default()
                 };
@@ -567,8 +587,8 @@ impl AccountPicker {
                         truncate_with_ellipsis(&title, 22),
                         row_style.fg(Color::White),
                     ),
-                    Span::styled(" - ", row_style.fg(MUTED_DARK)),
-                    Span::styled(meta, row_style.fg(MUTED)),
+                    Span::styled(" - ", row_style.fg(muted_dark())),
+                    Span::styled(meta, row_style.fg(muted())),
                 ]));
             }
         }
@@ -587,8 +607,8 @@ impl AccountPicker {
                 Style::default().fg(Color::White).bold(),
             ))
             .borders(Borders::ALL)
-            .style(Style::default().bg(PANEL_BG))
-            .border_style(Style::default().fg(SECTION_BORDER));
+            .style(Style::default().bg(panel_bg()))
+            .border_style(Style::default().fg(section_border()));
         let inner = block.inner(area);
         frame.render_widget(block, area);
 
@@ -616,7 +636,7 @@ impl AccountPicker {
                 lines.extend(
                     value
                         .lines()
-                        .map(|line| Line::styled(line.to_string(), Style::default().fg(MUTED))),
+                        .map(|line| Line::styled(line.to_string(), Style::default().fg(muted()))),
                 );
                 lines.push(Line::from(""));
             }
@@ -655,14 +675,14 @@ impl AccountPicker {
 
         let mut lines = vec![
             Line::from(vec![
-                Span::styled("Provider ", Style::default().fg(MUTED_DARK)),
+                Span::styled("Provider ", Style::default().fg(muted_dark())),
                 Span::styled(
                     item.provider_label.clone(),
                     provider_style(&item.provider_id),
                 ),
             ]),
             Line::from(vec![
-                Span::styled("Saved accounts ", Style::default().fg(MUTED_DARK)),
+                Span::styled("Saved accounts ", Style::default().fg(muted_dark())),
                 Span::styled(
                     account_count_summary(account_items.len()),
                     Style::default().fg(Color::White).bold(),
@@ -671,14 +691,14 @@ impl AccountPicker {
             Line::from(""),
             Line::from(vec![Span::styled(
                 "Quick switch",
-                Style::default().fg(MUTED_DARK).bold(),
+                Style::default().fg(muted_dark()).bold(),
             )]),
         ];
 
         if account_items.is_empty() {
             lines.push(Line::from(vec![Span::styled(
                 "No saved accounts for this provider yet.",
-                Style::default().fg(MUTED),
+                Style::default().fg(muted()),
             )]));
         } else {
             for account in &account_items {
@@ -689,9 +709,9 @@ impl AccountPicker {
                     Span::styled(
                         format!("{} ", bullet),
                         Style::default().fg(if account_is_active(account) {
-                            Color::Rgb(110, 214, 158)
+                            success_color()
                         } else {
-                            MUTED_DARK
+                            muted_dark()
                         }),
                     ),
                     Span::styled(
@@ -700,7 +720,7 @@ impl AccountPicker {
                     ),
                     Span::styled(
                         note.to_string(),
-                        Style::default().fg(Color::Rgb(170, 210, 255)),
+                        Style::default().fg(ai_text()),
                     ),
                 ]));
                 lines.push(Line::from(vec![Span::styled(
@@ -711,7 +731,7 @@ impl AccountPicker {
                             inner.width.saturating_sub(3) as usize,
                         )
                     ),
-                    Style::default().fg(MUTED),
+                    Style::default().fg(muted()),
                 )]));
             }
         }
@@ -719,21 +739,21 @@ impl AccountPicker {
         lines.push(Line::from(""));
         lines.push(Line::from(vec![Span::styled(
             "Selected action",
-            Style::default().fg(MUTED_DARK).bold(),
+            Style::default().fg(muted_dark()).bold(),
         )]));
         lines.push(Line::from(vec![
             Span::styled(kind_label, Style::default().fg(kind_color).bold()),
-            Span::styled(" - ", Style::default().fg(MUTED_DARK)),
+            Span::styled(" - ", Style::default().fg(muted_dark())),
             Span::styled(item.title.clone(), Style::default().fg(Color::White).bold()),
         ]));
         lines.push(Line::from(vec![Span::styled(
             item.subtitle.clone(),
-            Style::default().fg(MUTED),
+            Style::default().fg(muted()),
         )]));
         lines.push(Line::from(""));
         lines.push(Line::from(vec![Span::styled(
             "Runs",
-            Style::default().fg(MUTED_DARK).bold(),
+            Style::default().fg(muted_dark()).bold(),
         )]));
         lines.push(Line::from(vec![Span::styled(
             command_preview(&item.command),
@@ -741,18 +761,18 @@ impl AccountPicker {
         )]));
         lines.push(Line::from(vec![Span::styled(
             action_kind_help(&item.command),
-            Style::default().fg(MUTED),
+            Style::default().fg(muted()),
         )]));
 
         if !secondary_items.is_empty() {
             lines.push(Line::from(""));
             lines.push(Line::from(vec![Span::styled(
                 "Other controls",
-                Style::default().fg(MUTED_DARK).bold(),
+                Style::default().fg(muted_dark()).bold(),
             )]));
             for related in secondary_items {
                 lines.push(Line::from(vec![
-                    Span::styled("- ", Style::default().fg(MUTED_DARK)),
+                    Span::styled("- ", Style::default().fg(muted_dark())),
                     Span::styled(
                         compact_item_title(related),
                         Style::default().fg(Color::White),
@@ -764,7 +784,7 @@ impl AccountPicker {
         lines.push(Line::from(""));
         lines.push(Line::from(vec![Span::styled(
             "Press Enter to run this action.",
-            Style::default().fg(Color::Rgb(170, 210, 255)),
+            Style::default().fg(ai_text()),
         )]));
 
         frame.render_widget(Paragraph::new(lines).wrap(Wrap { trim: false }), inner);
@@ -773,20 +793,20 @@ impl AccountPicker {
     fn summary_line(&self) -> Line<'static> {
         if let Some(summary) = &self.summary {
             let mut spans = vec![
-                metric_span("ready", summary.ready_count, Color::Rgb(110, 214, 158)),
+                metric_span("ready", summary.ready_count, success_color()),
                 Span::raw("  "),
                 metric_span(
                     "attention",
                     summary.attention_count,
-                    Color::Rgb(255, 192, 120),
+                    warning_color(),
                 ),
                 Span::raw("  "),
-                metric_span("setup", summary.setup_count, Color::Rgb(160, 168, 188)),
+                metric_span("setup", summary.setup_count, dim_color()),
                 Span::raw("  "),
                 metric_span(
                     "providers",
                     summary.provider_count,
-                    Color::Rgb(140, 176, 255),
+                    info_color(),
                 ),
             ];
             if summary.named_account_count > 0 {
@@ -794,7 +814,7 @@ impl AccountPicker {
                 spans.push(metric_span(
                     "accounts",
                     summary.named_account_count,
-                    Color::Rgb(196, 170, 255),
+                    accent_color(),
                 ));
             }
             return Line::from(spans);
@@ -802,7 +822,7 @@ impl AccountPicker {
 
         Line::from(vec![Span::styled(
             format!("{} actions available", self.filtered.len()),
-            Style::default().fg(MUTED),
+            Style::default().fg(muted()),
         )])
     }
 
@@ -810,7 +830,7 @@ impl AccountPicker {
         let Some(summary) = &self.summary else {
             return Line::from(vec![Span::styled(
                 "Type to narrow actions by provider, account label, or setting.",
-                Style::default().fg(MUTED),
+                Style::default().fg(muted()),
             )]);
         };
 
@@ -821,10 +841,10 @@ impl AccountPicker {
             .unwrap_or("provider default");
 
         Line::from(vec![
-            Span::styled("Defaults ", Style::default().fg(MUTED_DARK)),
-            Span::styled("provider ", Style::default().fg(MUTED_DARK)),
+            Span::styled("Defaults ", Style::default().fg(muted_dark())),
+            Span::styled("provider ", Style::default().fg(muted_dark())),
             Span::styled(provider.to_string(), Style::default().fg(Color::White)),
-            Span::styled("  -  model ", Style::default().fg(MUTED_DARK)),
+            Span::styled("  -  model ", Style::default().fg(muted_dark())),
             Span::styled(model.to_string(), Style::default().fg(Color::White)),
         ])
     }
@@ -997,7 +1017,7 @@ mod tests {
         );
         let probe = &terminal.backend().buffer()[(overlay.x + overlay.width - 3, overlay.y + 2)];
         assert_eq!(probe.symbol(), "X");
-        assert_ne!(probe.bg, Color::Rgb(18, 21, 30));
+        assert_ne!(probe.bg, selected_bg());
     }
 
     #[test]

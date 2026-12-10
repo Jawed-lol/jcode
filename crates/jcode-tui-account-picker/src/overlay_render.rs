@@ -26,7 +26,7 @@ pub(super) fn provider_header_line(
     Line::from(vec![
         Span::styled(" ", Style::default()),
         Span::styled(provider_label.to_string(), provider_style(provider_id)),
-        Span::styled(summary, Style::default().fg(MUTED_DARK)),
+        Span::styled(summary, Style::default().fg(muted_dark())),
     ])
 }
 
@@ -110,17 +110,17 @@ pub(super) fn action_icon(item: &AccountPickerItem) -> (&'static str, Color) {
         ActionSection::Switch => (
             if account_is_active(item) { "*" } else { "o" },
             if account_is_active(item) {
-                Color::Rgb(110, 214, 158)
+                success_color()
             } else {
-                Color::Rgb(160, 168, 188)
+                dim_color()
             },
         ),
-        ActionSection::Add => ("+", Color::Rgb(140, 176, 255)),
-        ActionSection::Login => ("R", Color::Rgb(229, 187, 111)),
-        ActionSection::Overview => ("S", Color::Rgb(140, 176, 255)),
-        ActionSection::Setting => (".", Color::Rgb(189, 200, 255)),
-        ActionSection::Remove => ("x", Color::Rgb(255, 140, 140)),
-        ActionSection::Other => ("-", Color::Rgb(180, 190, 220)),
+        ActionSection::Add => ("+", info_color()),
+        ActionSection::Login => ("R", warning_color()),
+        ActionSection::Overview => ("S", info_color()),
+        ActionSection::Setting => (".", ai_text()),
+        ActionSection::Remove => ("x", error_color()),
+        ActionSection::Other => ("-", system_message_color()),
     }
 }
 
@@ -138,12 +138,12 @@ pub(super) fn action_kind_label(command: &AccountPickerCommand) -> &'static str 
 
 pub(super) fn action_kind_badge(command: &AccountPickerCommand) -> (&'static str, Color) {
     match action_kind_label(command) {
-        "overview" => ("overview", Color::Rgb(129, 184, 255)),
-        "login" => ("login", Color::Rgb(111, 214, 181)),
-        "setting" => ("setting", Color::Rgb(229, 187, 111)),
-        "danger" => ("remove", Color::Rgb(255, 140, 140)),
-        "account" => ("account", Color::Rgb(182, 154, 255)),
-        _ => ("action", Color::Rgb(180, 190, 220)),
+        "overview" => ("overview", info_color()),
+        "login" => ("login", success_color()),
+        "setting" => ("setting", warning_color()),
+        "danger" => ("remove", error_color()),
+        "account" => ("account", pending_color()),
+        _ => ("action", system_message_color()),
     }
 }
 
@@ -238,12 +238,12 @@ pub(super) fn metric_span(label: &'static str, value: usize, color: Color) -> Sp
 
 pub(super) fn provider_style(provider_id: &str) -> Style {
     let color = match provider_id {
-        "claude" => Color::Rgb(229, 187, 111),
-        "openai" => Color::Rgb(111, 214, 181),
-        "gemini" | "google" => Color::Rgb(129, 184, 255),
-        "copilot" => Color::Rgb(182, 154, 255),
-        "cursor" => Color::Rgb(131, 215, 255),
-        "account-flow" => Color::Rgb(196, 170, 255),
+        "claude" => warning_color(),
+        "openai" => success_color(),
+        "gemini" | "google" => info_color(),
+        "copilot" => pending_color(),
+        "cursor" => info_color(),
+        "account-flow" => accent_color(),
         "openrouter"
         | "openai-compatible"
         | "opencode"
@@ -253,8 +253,8 @@ pub(super) fn provider_style(provider_id: &str) -> Style {
         | "cerebras"
         | "alibaba-coding-plan"
         | "jcode"
-        | "defaults" => Color::Rgb(189, 200, 255),
-        _ => Color::Rgb(180, 190, 220),
+        | "defaults" => ai_text(),
+        _ => system_message_color(),
     };
     Style::default().fg(color).bold()
 }

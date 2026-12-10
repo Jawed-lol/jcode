@@ -1,5 +1,9 @@
 use anyhow::Result;
 use crossterm::event::{KeyCode, KeyModifiers};
+use jcode_tui_style::theme::{
+    accent_color, border_color, dim_color, error_color, info_color, selection_bg_color,
+    success_color, user_bg, warning_color,
+};
 use ratatui::{
     prelude::*,
     widgets::{Block, Borders, Paragraph, Wrap},
@@ -34,12 +38,12 @@ impl UsageOverlayStatus {
 
     pub fn color(self) -> Color {
         match self {
-            Self::Loading => Color::Rgb(129, 184, 255),
-            Self::Good => Color::Rgb(111, 214, 181),
-            Self::Warning => Color::Rgb(255, 196, 112),
-            Self::Critical => Color::Rgb(255, 146, 110),
-            Self::Error => Color::Rgb(232, 134, 134),
-            Self::Info => Color::Rgb(196, 170, 255),
+            Self::Loading => info_color(),
+            Self::Good => success_color(),
+            Self::Warning => warning_color(),
+            Self::Critical => warning_color(),
+            Self::Error => error_color(),
+            Self::Info => accent_color(),
         }
     }
 
@@ -113,15 +117,31 @@ pub fn item_matches_filter(item: &UsageOverlayItem, filter: &str) -> bool {
         .all(|needle| haystack.contains(&needle.to_lowercase()))
 }
 
-const PANEL_BG: Color = Color::Rgb(24, 28, 40);
-const PANEL_BORDER: Color = Color::Rgb(90, 95, 110);
-const PANEL_BORDER_ACTIVE: Color = Color::Rgb(120, 140, 190);
-const SECTION_BORDER: Color = Color::Rgb(70, 78, 94);
-const SELECTED_BG: Color = Color::Rgb(38, 42, 56);
-const MUTED: Color = Color::Rgb(140, 146, 163);
-const MUTED_DARK: Color = Color::Rgb(100, 106, 122);
 const OVERLAY_PERCENT_X: u16 = 88;
 const OVERLAY_PERCENT_Y: u16 = 74;
+
+// Role tokens read per call so the active theme is honored at draw time.
+fn panel_bg() -> Color {
+    user_bg()
+}
+fn panel_border() -> Color {
+    border_color()
+}
+fn panel_border_active() -> Color {
+    accent_color()
+}
+fn section_border() -> Color {
+    border_color()
+}
+fn selected_bg() -> Color {
+    selection_bg_color()
+}
+fn muted() -> Color {
+    dim_color()
+}
+fn muted_dark() -> Color {
+    border_color()
+}
 
 #[derive(Debug, Clone)]
 pub struct UsageOverlay {
@@ -390,16 +410,16 @@ impl UsageOverlay {
             .title(format!(" {} ", self.title))
             .title_bottom(Line::from(vec![
                 hotkey(" Up/Down "),
-                Span::styled(" navigate  ", Style::default().fg(MUTED_DARK)),
+                Span::styled(" navigate  ", Style::default().fg(muted_dark())),
                 hotkey(" type "),
-                Span::styled(" filter  ", Style::default().fg(MUTED_DARK)),
+                Span::styled(" filter  ", Style::default().fg(muted_dark())),
                 hotkey(" /usage "),
-                Span::styled(" refresh  ", Style::default().fg(MUTED_DARK)),
+                Span::styled(" refresh  ", Style::default().fg(muted_dark())),
                 hotkey(" Esc "),
-                Span::styled(" clear / close ", Style::default().fg(MUTED_DARK)),
+                Span::styled(" clear / close ", Style::default().fg(muted_dark())),
             ]))
             .borders(Borders::ALL)
-            .border_style(Style::default().fg(PANEL_BORDER));
+            .border_style(Style::default().fg(panel_border()));
         frame.render_widget(block, area);
 
         let inner = Rect {
@@ -428,10 +448,10 @@ impl UsageOverlay {
         self.render_detail_pane(frame, body[1]);
 
         let footer = Paragraph::new(Line::from(vec![
-            Span::styled("Focus ", Style::default().fg(MUTED_DARK)),
+            Span::styled("Focus ", Style::default().fg(muted_dark())),
             Span::styled(
                 "Use this panel to compare provider headroom and reset times without cluttering the chat transcript.",
-                Style::default().fg(MUTED),
+                Style::default().fg(muted()),
             ),
         ]));
         frame.render_widget(footer, rows[2]);
@@ -444,14 +464,14 @@ impl UsageOverlay {
                 Style::default().fg(Color::White).bold(),
             ))
             .borders(Borders::ALL)
-            .style(Style::default().bg(PANEL_BG))
-            .border_style(Style::default().fg(SECTION_BORDER));
+            .style(Style::default().bg(panel_bg()))
+            .border_style(Style::default().fg(section_border()));
         let inner = block.inner(area);
         frame.render_widget(block, area);
 
         let lines = vec![
             Line::from(vec![
-                Span::styled("Filter ", Style::default().fg(MUTED_DARK)),
+                Span::styled("Filter ", Style::default().fg(muted_dark())),
                 Span::styled(
                     if self.filter.is_empty() {
                         "type provider or plan name".to_string()
@@ -466,35 +486,35 @@ impl UsageOverlay {
                 ),
                 Span::styled(
                     format!("  ·  {} results", self.filtered.len()),
-                    Style::default().fg(MUTED_DARK),
+                    Style::default().fg(muted_dark()),
                 ),
             ]),
             Line::from(vec![
                 metric_span(
                     "providers",
                     self.summary.provider_count,
-                    Color::Rgb(111, 214, 181),
+                    success_color(),
                 ),
                 Span::raw("  "),
                 metric_span(
                     "watch",
                     self.summary.warning_count,
-                    Color::Rgb(255, 196, 112),
+                    warning_color(),
                 ),
                 Span::raw("  "),
                 metric_span(
                     "high",
                     self.summary.critical_count,
-                    Color::Rgb(255, 146, 110),
+                    warning_color(),
                 ),
                 Span::raw("  "),
                 metric_span(
                     "errors",
                     self.summary.error_count,
-                    Color::Rgb(232, 134, 134),
+                    error_color(),
                 ),
                 if self.summary.session_visible {
-                    Span::styled("  · session included", Style::default().fg(MUTED_DARK))
+                    Span::styled("  · session included", Style::default().fg(muted_dark()))
                 } else {
                     Span::raw("")
                 },
@@ -516,15 +536,15 @@ impl UsageOverlay {
                 Style::default().fg(Color::White).bold(),
             ))
             .borders(Borders::ALL)
-            .style(Style::default().bg(PANEL_BG))
-            .border_style(Style::default().fg(PANEL_BORDER_ACTIVE));
+            .style(Style::default().bg(panel_bg()))
+            .border_style(Style::default().fg(panel_border_active()));
         let inner = block.inner(area);
         frame.render_widget(block, area);
 
         if self.filtered.is_empty() {
             frame.render_widget(
                 Paragraph::new("No usage items match the current filter.")
-                    .style(Style::default().fg(MUTED))
+                    .style(Style::default().fg(muted()))
                     .wrap(Wrap { trim: false }),
                 inner,
             );
@@ -540,27 +560,27 @@ impl UsageOverlay {
                 selected_line = lines.len();
             }
             let title_style = if selected {
-                Style::default().fg(Color::White).bg(SELECTED_BG).bold()
+                Style::default().fg(Color::White).bg(selected_bg()).bold()
             } else {
                 Style::default().fg(Color::White)
             };
             let subtitle_style = if selected {
-                Style::default().fg(MUTED).bg(SELECTED_BG)
+                Style::default().fg(muted()).bg(selected_bg())
             } else {
-                Style::default().fg(MUTED)
+                Style::default().fg(muted())
             };
             let badge_style = Style::default()
                 .fg(item.status.color())
-                .bg(if selected { SELECTED_BG } else { PANEL_BG })
+                .bg(if selected { selected_bg() } else { panel_bg() })
                 .bold();
             let marker = if selected { "›" } else { " " };
             lines.push(Line::from(vec![
                 Span::styled(
                     format!("{} {} ", marker, item.status.icon()),
                     Style::default().fg(item.status.color()).bg(if selected {
-                        SELECTED_BG
+                        selected_bg()
                     } else {
-                        PANEL_BG
+                        panel_bg()
                     }),
                 ),
                 Span::styled(
@@ -594,14 +614,14 @@ impl UsageOverlay {
             .unwrap_or_else(|| " Usage details ".to_string());
         let border_color = selected
             .map(|item| item.status.color())
-            .unwrap_or(PANEL_BORDER_ACTIVE);
+            .unwrap_or(panel_border_active());
         let block = Block::default()
             .title(Span::styled(
                 title,
                 Style::default().fg(Color::White).bold(),
             ))
             .borders(Borders::ALL)
-            .style(Style::default().bg(PANEL_BG))
+            .style(Style::default().bg(panel_bg()))
             .border_style(Style::default().fg(border_color));
         let inner = block.inner(area);
         frame.render_widget(block, area);
@@ -620,17 +640,17 @@ impl UsageOverlay {
                         ))
                     } else if let Some(rest) = line.strip_prefix("• ") {
                         Line::from(vec![
-                            Span::styled("  • ", Style::default().fg(MUTED_DARK)),
-                            Span::styled(rest.to_string(), Style::default().fg(MUTED)),
+                            Span::styled("  • ", Style::default().fg(muted_dark())),
+                            Span::styled(rest.to_string(), Style::default().fg(muted())),
                         ])
                     } else {
-                        Line::from(Span::styled(line.clone(), Style::default().fg(MUTED)))
+                        Line::from(Span::styled(line.clone(), Style::default().fg(muted())))
                     }
                 })
                 .collect(),
             None => vec![Line::from(Span::styled(
                 "No usage item selected.",
-                Style::default().fg(MUTED),
+                Style::default().fg(muted()),
             ))],
         };
 

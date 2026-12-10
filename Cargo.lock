@@ -4810,6 +4810,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "crossterm 0.29.0",
+ "jcode-tui-style",
  "ratatui 0.30.0",
  "serde",
  "serde_json",
@@ -4940,6 +4941,7 @@ dependencies = [
  "anyhow",
  "chrono",
  "crossterm 0.29.0",
+ "jcode-tui-style",
  "jcode-usage-types",
  "ratatui 0.30.0",
  "serde",
@@ -4962,6 +4964,7 @@ dependencies = [
 name = "jcode-tui-workspace"
 version = "0.1.0"
 dependencies = [
+ "jcode-tui-style",
  "ratatui 0.30.0",
 ]
 

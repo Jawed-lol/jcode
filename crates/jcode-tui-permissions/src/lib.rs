@@ -3,7 +3,10 @@ use chrono::Utc;
 use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
 use jcode_base::safety::{self, PermissionRequest, Urgency};
 use jcode_core::util::truncate_str;
-use jcode_tui_style::rgb;
+use jcode_tui_style::theme::{
+    accent_color, border_color, dim_color, error_color, selection_bg_color, success_color,
+    system_message_color, user_bg, warning_color,
+};
 use ratatui::{
     Frame,
     layout::{Constraint, Direction, Layout, Rect},
@@ -119,12 +122,12 @@ impl PermissionsApp {
             .title(format!(" Permissions ({} pending) ", self.requests.len()))
             .title_style(
                 Style::default()
-                    .fg(Color::White)
+                    .fg(system_message_color())
                     .add_modifier(Modifier::BOLD),
             )
             .borders(Borders::ALL)
             .border_type(BorderType::Rounded)
-            .border_style(Style::default().fg(rgb(80, 80, 90)));
+            .border_style(Style::default().fg(border_color()));
         let inner = outer.inner(area);
         frame.render_widget(outer, area);
 
@@ -155,25 +158,28 @@ impl PermissionsApp {
             let cursor = if is_selected { "❯" } else { " " };
 
             let (urgency_icon, urgency_color) = match req.urgency {
-                Urgency::High => ("●", rgb(255, 100, 100)),
-                Urgency::Normal => ("●", rgb(255, 200, 100)),
-                Urgency::Low => ("○", rgb(120, 120, 130)),
+                Urgency::High => ("●", error_color()),
+                Urgency::Normal => ("●", warning_color()),
+                Urgency::Low => ("○", dim_color()),
             };
 
             let age = format_age(now - req.created_at);
 
             let action_style = if is_selected {
                 Style::default()
-                    .fg(Color::White)
+                    .fg(system_message_color())
+                    .bg(selection_bg_color())
                     .add_modifier(Modifier::BOLD)
             } else {
-                Style::default().fg(rgb(180, 180, 190))
+                Style::default().fg(system_message_color())
             };
 
             let desc_style = if is_selected {
-                Style::default().fg(rgb(160, 160, 170))
+                Style::default()
+                    .fg(system_message_color())
+                    .bg(selection_bg_color())
             } else {
-                Style::default().fg(rgb(120, 120, 130))
+                Style::default().fg(dim_color())
             };
 
             let urgency_label = match req.urgency {
@@ -193,9 +199,9 @@ impl PermissionsApp {
                 Span::styled(
                     format!(" {} ", cursor),
                     Style::default().fg(if is_selected {
-                        rgb(140, 180, 255)
+                        accent_color()
                     } else {
-                        rgb(60, 60, 70)
+                        border_color()
                     }),
                 ),
                 Span::styled(
@@ -203,13 +209,34 @@ impl PermissionsApp {
                     Style::default().fg(urgency_color),
                 ),
                 Span::styled(action_text, action_style),
-                Span::raw(padding),
-                Span::styled(format!("{} ", age), Style::default().fg(rgb(100, 100, 110))),
+                Span::styled(
+                    padding,
+                    if is_selected {
+                        Style::default().bg(selection_bg_color())
+                    } else {
+                        Style::default()
+                    },
+                ),
+                Span::styled(
+                    format!("{} ", age),
+                    if is_selected {
+                        Style::default().fg(dim_color()).bg(selection_bg_color())
+                    } else {
+                        Style::default().fg(dim_color())
+                    },
+                ),
             ]));
 
             let desc_text = truncate(&req.description, area.width.saturating_sub(8) as usize);
             lines.push(Line::from(vec![
-                Span::raw("      "),
+                Span::styled(
+                    "      ",
+                    if is_selected {
+                        Style::default().bg(selection_bg_color())
+                    } else {
+                        Style::default()
+                    },
+                ),
                 Span::styled(desc_text, desc_style),
             ]));
 
@@ -233,7 +260,7 @@ impl PermissionsApp {
 
     fn render_separator(&self, frame: &mut Frame, area: Rect) {
         let sep = "─".repeat(area.width as usize);
-        let line = Line::from(Span::styled(sep, Style::default().fg(rgb(60, 60, 70))));
+        let line = Line::from(Span::styled(sep, Style::default().fg(border_color())));
         frame.render_widget(Paragraph::new(vec![line]), area);
     }
 
@@ -245,9 +272,9 @@ impl PermissionsApp {
         let mut lines: Vec<Line<'static>> = Vec::new();
 
         let label_style = Style::default()
-            .fg(rgb(140, 180, 255))
+            .fg(accent_color())
             .add_modifier(Modifier::BOLD);
-        let value_style = Style::default().fg(rgb(180, 180, 190));
+        let value_style = Style::default().fg(system_message_color());
         let review = extract_permission_review(req);
 
         push_wrapped_field(
@@ -363,23 +390,23 @@ impl PermissionsApp {
 
         lines.push(Line::from(vec![
             Span::styled(" ID: ", label_style),
-            Span::styled(req.id.clone(), Style::default().fg(rgb(100, 100, 110))),
+            Span::styled(req.id.clone(), Style::default().fg(dim_color())),
         ]));
 
         lines.push(Line::from(vec![
             Span::styled(" Created: ", label_style),
             Span::styled(
                 req.created_at.format("%Y-%m-%d %H:%M:%S UTC").to_string(),
-                Style::default().fg(rgb(100, 100, 110)),
+                Style::default().fg(dim_color()),
             ),
         ]));
 
         if req.wait {
             lines.push(Line::from(vec![
-                Span::styled(" ⏳ ", Style::default().fg(rgb(255, 200, 100))),
+                Span::styled(" ⏳ ", Style::default().fg(warning_color())),
                 Span::styled(
                     "Agent is waiting for this decision",
-                    Style::default().fg(rgb(255, 200, 100)),
+                    Style::default().fg(warning_color()),
                 ),
             ]));
         }
@@ -390,7 +417,7 @@ impl PermissionsApp {
                 Span::styled(
                     " Deny reason: ",
                     Style::default()
-                        .fg(rgb(255, 100, 100))
+                        .fg(error_color())
                         .add_modifier(Modifier::BOLD),
                 ),
                 Span::styled(format!("{}▌", deny_text), Style::default().fg(Color::White)),
@@ -422,11 +449,11 @@ impl PermissionsApp {
                 let mut s = vec![
                     Span::styled(
                         format!(" {} ", key),
-                        Style::default().fg(rgb(30, 30, 35)).bg(rgb(140, 180, 255)),
+                        Style::default().fg(user_bg()).bg(accent_color()),
                     ),
                     Span::styled(
                         format!(" {} ", desc),
-                        Style::default().fg(rgb(140, 140, 150)),
+                        Style::default().fg(dim_color()),
                     ),
                 ];
                 if i < help_items.len() - 1 {
@@ -444,12 +471,12 @@ impl PermissionsApp {
             .title(" Permissions ")
             .title_style(
                 Style::default()
-                    .fg(Color::White)
+                    .fg(system_message_color())
                     .add_modifier(Modifier::BOLD),
             )
             .borders(Borders::ALL)
             .border_type(BorderType::Rounded)
-            .border_style(Style::default().fg(rgb(80, 80, 90)));
+            .border_style(Style::default().fg(border_color()));
         let inner = outer.inner(area);
         frame.render_widget(outer, area);
 
@@ -457,12 +484,12 @@ impl PermissionsApp {
             Line::raw(""),
             Line::from(Span::styled(
                 "  No pending permission requests.",
-                Style::default().fg(rgb(120, 120, 130)),
+                Style::default().fg(dim_color()),
             )),
             Line::raw(""),
             Line::from(Span::styled(
                 "  Press q to quit.",
-                Style::default().fg(rgb(80, 80, 90)),
+                Style::default().fg(border_color()),
             )),
         ];
         frame.render_widget(Paragraph::new(lines), inner);
@@ -473,12 +500,12 @@ impl PermissionsApp {
             .title(" Permissions ")
             .title_style(
                 Style::default()
-                    .fg(Color::White)
+                    .fg(system_message_color())
                     .add_modifier(Modifier::BOLD),
             )
             .borders(Borders::ALL)
             .border_type(BorderType::Rounded)
-            .border_style(Style::default().fg(rgb(80, 80, 90)));
+            .border_style(Style::default().fg(border_color()));
         let inner = outer.inner(area);
         frame.render_widget(outer, area);
 
@@ -487,20 +514,20 @@ impl PermissionsApp {
         if self.approved_count > 0 {
             lines.push(Line::from(vec![Span::styled(
                 format!("  ✓ {} approved", self.approved_count),
-                Style::default().fg(rgb(100, 200, 100)),
+                Style::default().fg(success_color()),
             )]));
         }
         if self.denied_count > 0 {
             lines.push(Line::from(vec![Span::styled(
                 format!("  ✗ {} denied", self.denied_count),
-                Style::default().fg(rgb(255, 100, 100)),
+                Style::default().fg(error_color()),
             )]));
         }
 
         lines.push(Line::raw(""));
         lines.push(Line::from(Span::styled(
             "  Done! Press any key to exit.",
-            Style::default().fg(rgb(140, 140, 150)),
+            Style::default().fg(dim_color()),
         )));
 
         frame.render_widget(Paragraph::new(lines), inner);

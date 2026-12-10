@@ -1,5 +1,8 @@
-use crate::color_support::rgb;
 use crate::workspace_map::{VisibleWorkspaceRow, WorkspaceSessionVisualState};
+use jcode_tui_style::theme::{
+    accent_color, border_color, dim_color, error_color, info_color, success_color,
+    system_message_color, warning_color,
+};
 use ratatui::{
     buffer::Buffer,
     layout::Rect,
@@ -148,51 +151,51 @@ fn tile_color(
         WorkspaceSessionVisualState::Running => {
             if focused {
                 if tick.is_multiple_of(2) {
-                    rgb(180, 220, 255)
+                    accent_color()
                 } else {
-                    rgb(130, 170, 220)
+                    info_color()
                 }
             } else if tick.is_multiple_of(2) {
-                rgb(140, 200, 255)
+                info_color()
             } else {
-                rgb(90, 140, 190)
+                border_color()
             }
         }
         WorkspaceSessionVisualState::Error => {
             if focused {
-                rgb(255, 160, 160)
+                error_color()
             } else {
-                rgb(255, 120, 120)
+                error_color()
             }
         }
         WorkspaceSessionVisualState::Waiting => {
             if focused {
-                rgb(255, 225, 150)
+                warning_color()
             } else {
-                rgb(255, 210, 120)
+                warning_color()
             }
         }
         WorkspaceSessionVisualState::Completed => {
             if focused {
-                rgb(160, 240, 180)
+                success_color()
             } else {
-                rgb(120, 220, 140)
+                success_color()
             }
         }
         WorkspaceSessionVisualState::Detached => {
             if focused {
-                rgb(200, 200, 215)
+                system_message_color()
             } else {
-                rgb(170, 170, 190)
+                dim_color()
             }
         }
         WorkspaceSessionVisualState::Idle => {
             if focused {
-                rgb(220, 220, 240)
+                system_message_color()
             } else if current_workspace {
-                rgb(150, 150, 165)
+                dim_color()
             } else {
-                rgb(95, 95, 110)
+                border_color()
             }
         }
     }
