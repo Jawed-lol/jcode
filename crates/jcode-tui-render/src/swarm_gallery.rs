@@ -9,23 +9,26 @@
 
 use ratatui::prelude::*;
 
-use jcode_tui_style::color::rgb;
+use jcode_tui_style::theme::{
+    accent_color, ai_text, border_color, dim_color, error_color, info_color, pending_color,
+    success_color, warning_color,
+};
 
 use crate::swarm_tiles::{SwarmGalleryConfig, SwarmTile, render_swarm_gallery};
 
 /// Accent color for a member lifecycle status.
 pub fn status_accent(status: &str) -> Color {
     match status {
-        "spawned" => rgb(140, 140, 150),
-        "ready" => rgb(120, 180, 120),
-        "running" | "streaming" => rgb(255, 200, 100),
-        "thinking" => rgb(140, 180, 255),
-        "waiting" => rgb(255, 170, 80),
-        "blocked" | "waiting_network" => rgb(255, 170, 80),
-        "failed" | "crashed" => rgb(255, 100, 100),
-        "completed" | "done" => rgb(100, 200, 100),
-        "stopped" => rgb(140, 140, 150),
-        _ => rgb(140, 140, 150),
+        "spawned" => border_color(),
+        "ready" => success_color(),
+        "running" | "streaming" => accent_color(),
+        "thinking" => info_color(),
+        "waiting" => warning_color(),
+        "blocked" | "waiting_network" => warning_color(),
+        "failed" | "crashed" => error_color(),
+        "completed" | "done" => success_color(),
+        "stopped" => border_color(),
+        _ => border_color(),
     }
 }
 
@@ -234,7 +237,7 @@ fn status_rank(status: &str) -> u8 {
 /// The header line shown above the gallery grid.
 pub fn gallery_header(total: usize, active: usize) -> Line<'static> {
     Line::from(vec![
-        Span::styled("🐝 ", Style::default().fg(rgb(255, 200, 100))),
+        Span::styled("🐝 ", Style::default().fg(accent_color())),
         Span::styled(
             format!(
                 "{} agent{}{}",
@@ -246,7 +249,7 @@ pub fn gallery_header(total: usize, active: usize) -> Line<'static> {
                     String::new()
                 }
             ),
-            Style::default().fg(rgb(160, 160, 170)),
+            Style::default().fg(ai_text()),
         ),
     ])
 }
@@ -412,7 +415,7 @@ pub fn render_swarm_chat_cards(members: &[GalleryMember], width: usize) -> Vec<L
         }
 
         let mut header = vec![
-            Span::styled(lead.clone(), Style::default().fg(rgb(255, 200, 100))),
+            Span::styled(lead.clone(), Style::default().fg(accent_color())),
             Span::styled(
                 label.clone(),
                 Style::default().fg(accent).add_modifier(Modifier::BOLD),
@@ -420,7 +423,7 @@ pub fn render_swarm_chat_cards(members: &[GalleryMember], width: usize) -> Vec<L
         ];
         let consumed = disp_w(&lead) + disp_w(&label);
         if consumed + disp_w(&tail) <= width {
-            header.push(Span::styled(tail, Style::default().fg(rgb(150, 150, 160))));
+            header.push(Span::styled(tail, Style::default().fg(dim_color())));
         }
         out.push(Line::from(header));
     }
@@ -484,7 +487,7 @@ pub fn render_swarm_live_card(
     }
 
     let mut header = vec![
-        Span::styled(lead.clone(), Style::default().fg(rgb(255, 200, 100))),
+        Span::styled(lead.clone(), Style::default().fg(accent_color())),
         Span::styled(
             label.clone(),
             Style::default().fg(accent).add_modifier(Modifier::BOLD),
@@ -492,7 +495,7 @@ pub fn render_swarm_live_card(
     ];
     let consumed = disp_w(&lead) + disp_w(&label);
     if consumed + disp_w(&tail) <= width {
-        header.push(Span::styled(tail, Style::default().fg(rgb(150, 150, 160))));
+        header.push(Span::styled(tail, Style::default().fg(dim_color())));
     }
 
     let mut out = vec![Line::from(header)];
@@ -643,9 +646,9 @@ pub fn render_swarm_strip(
 
     // ---- Leading "🐝 swarm" label ----
     let lead: Vec<Span<'static>> = vec![
-        Span::styled("🐝 ", Style::default().fg(rgb(255, 200, 100))),
-        Span::styled("swarm", Style::default().fg(rgb(160, 160, 170))),
-        Span::styled("  · ", Style::default().fg(rgb(80, 80, 90))),
+        Span::styled("🐝 ", Style::default().fg(accent_color())),
+        Span::styled("swarm", Style::default().fg(ai_text())),
+        Span::styled("  · ", Style::default().fg(border_color())),
     ];
     let lead_w: usize = lead.iter().map(|s| disp_w(&s.content)).sum();
 
@@ -807,13 +810,13 @@ pub fn render_swarm_strip(
                 task_used += 1 + disp_w(&label);
                 spans.push(Span::styled(
                     format!("·{label}"),
-                    Style::default().fg(rgb(150, 150, 160)),
+                    Style::default().fg(dim_color()),
                 ));
             }
             if let Some(todo) = &chip.todo {
                 spans.push(Span::styled(
                     format!(" {todo}"),
-                    Style::default().fg(rgb(130, 130, 140)),
+                    Style::default().fg(dim_color()),
                 ));
             }
         }
@@ -821,7 +824,7 @@ pub fn render_swarm_strip(
         if hidden > 0 {
             spans.push(Span::styled(
                 format!(" +{hidden}"),
-                Style::default().fg(rgb(140, 140, 150)),
+                Style::default().fg(border_color()),
             ));
         }
         chips_used + task_used
@@ -836,19 +839,19 @@ pub fn render_swarm_strip(
             spans.push(Span::styled(
                 tally,
                 Style::default().fg(if active > 0 {
-                    rgb(255, 200, 100)
+                    accent_color()
                 } else {
-                    rgb(120, 120, 130)
+                    pending_color()
                 }),
             ));
             if show_hint && let Some(hint) = hint_text {
                 spans.push(Span::styled(
                     hint_sep.to_string(),
-                    Style::default().fg(rgb(80, 80, 90)),
+                    Style::default().fg(border_color()),
                 ));
                 spans.push(Span::styled(
                     hint.to_string(),
-                    Style::default().fg(rgb(110, 130, 170)),
+                    Style::default().fg(info_color()),
                 ));
             }
         }
@@ -885,7 +888,7 @@ pub fn render_swarm_strip(
                 let body = truncate_label(&detail, width.saturating_sub(prefix_w));
                 out.push(Line::from(vec![
                     Span::styled(prefix, Style::default().fg(status_accent(&m.status))),
-                    Span::styled(body, Style::default().fg(rgb(180, 180, 190))),
+                    Span::styled(body, Style::default().fg(ai_text())),
                 ]));
             }
         }
@@ -894,16 +897,16 @@ pub fn render_swarm_strip(
             let mut hint_spans: Vec<Span<'static>> = vec![Span::raw("   ")];
             for (i, h) in hints.iter().enumerate() {
                 if i > 0 {
-                    hint_spans.push(Span::styled(" · ", Style::default().fg(rgb(80, 80, 90))));
+                    hint_spans.push(Span::styled(" · ", Style::default().fg(border_color())));
                 }
                 hint_spans.push(Span::styled(
                     h.key.clone(),
-                    Style::default().fg(rgb(150, 170, 210)),
+                    Style::default().fg(info_color()),
                 ));
                 hint_spans.push(Span::raw(" "));
                 hint_spans.push(Span::styled(
                     h.label.clone(),
-                    Style::default().fg(rgb(120, 120, 130)),
+                    Style::default().fg(pending_color()),
                 ));
             }
             // Trim to width.
@@ -1022,7 +1025,7 @@ pub fn render_swarm_strip_vertical(
         let lead_w = disp_w(&row_lead);
         let mut spans: Vec<Span<'static>> = vec![Span::styled(
             row_lead,
-            Style::default().fg(rgb(255, 200, 100)),
+            Style::default().fg(accent_color()),
         )];
 
         // Right tail only on the first row; degrade by dropping hint first.
@@ -1092,7 +1095,7 @@ pub fn render_swarm_strip_vertical(
             let consumed = lead_w + disp_w(&left);
             if consumed + gap + disp_w(&tail) <= width {
                 spans.push(Span::raw(" ".repeat(width - consumed - disp_w(&tail))));
-                spans.push(Span::styled(tail, Style::default().fg(rgb(150, 150, 160))));
+                spans.push(Span::styled(tail, Style::default().fg(dim_color())));
             }
             if is_sel {
                 selected_row_at = Some(out.len());
@@ -1148,7 +1151,7 @@ pub fn render_swarm_strip_vertical(
                 used += disp_w(" · ") + disp_w(&label);
                 spans.push(Span::styled(
                     format!(" · {label}"),
-                    Style::default().fg(rgb(150, 150, 160)),
+                    Style::default().fg(dim_color()),
                 ));
             }
         }
@@ -1158,7 +1161,7 @@ pub fn render_swarm_strip_vertical(
             used += todo_w;
             spans.push(Span::styled(
                 format!(" {todo}"),
-                Style::default().fg(rgb(130, 130, 140)),
+                Style::default().fg(dim_color()),
             ));
         }
 
@@ -1171,7 +1174,7 @@ pub fn render_swarm_strip_vertical(
                 spans.push(Span::raw(" ".repeat(pad)));
                 spans.push(Span::styled(
                     meta.clone(),
-                    Style::default().fg(rgb(120, 120, 135)),
+                    Style::default().fg(pending_color()),
                 ));
                 used += pad + disp_w(&meta);
             }
@@ -1184,19 +1187,19 @@ pub fn render_swarm_strip_vertical(
                 spans.push(Span::styled(
                     tally.clone(),
                     Style::default().fg(if active > 0 {
-                        rgb(255, 200, 100)
+                        accent_color()
                     } else {
-                        rgb(120, 120, 130)
+                        pending_color()
                     }),
                 ));
                 if show_hint && let Some(hint) = hint_text {
                     spans.push(Span::styled(
                         hint_sep.to_string(),
-                        Style::default().fg(rgb(80, 80, 90)),
+                        Style::default().fg(border_color()),
                     ));
                     spans.push(Span::styled(
                         hint.to_string(),
-                        Style::default().fg(rgb(110, 130, 170)),
+                        Style::default().fg(info_color()),
                     ));
                 }
             }
@@ -1212,7 +1215,7 @@ pub fn render_swarm_strip_vertical(
             Span::raw(INDENT),
             Span::styled(
                 format!("+{hidden} more"),
-                Style::default().fg(rgb(140, 140, 150)),
+                Style::default().fg(border_color()),
             ),
         ]));
     }
@@ -1238,16 +1241,16 @@ pub fn render_swarm_strip_vertical(
             let mut hint_spans: Vec<Span<'static>> = vec![Span::raw(INDENT)];
             for (i, h) in hints.iter().enumerate() {
                 if i > 0 {
-                    hint_spans.push(Span::styled(" · ", Style::default().fg(rgb(80, 80, 90))));
+                    hint_spans.push(Span::styled(" · ", Style::default().fg(border_color())));
                 }
                 hint_spans.push(Span::styled(
                     h.key.clone(),
-                    Style::default().fg(rgb(150, 170, 210)),
+                    Style::default().fg(info_color()),
                 ));
                 hint_spans.push(Span::raw(" "));
                 hint_spans.push(Span::styled(
                     h.label.clone(),
-                    Style::default().fg(rgb(120, 120, 130)),
+                    Style::default().fg(pending_color()),
                 ));
             }
             out.push(Line::from(hint_spans));
@@ -1346,17 +1349,17 @@ pub fn render_swarm_dock(
     if hidden > 0 {
         out.push(Line::from(Span::styled(
             format!("  +{hidden} more"),
-            Style::default().fg(rgb(130, 130, 140)),
+            Style::default().fg(dim_color()),
         )));
     }
 
     if focused {
         out.push(Line::from(vec![
-            Span::styled("  j/k", Style::default().fg(rgb(150, 170, 210))),
-            Span::styled(" · ", Style::default().fg(rgb(80, 80, 90))),
-            Span::styled("enter", Style::default().fg(rgb(150, 170, 210))),
-            Span::styled(" · ", Style::default().fg(rgb(80, 80, 90))),
-            Span::styled("esc", Style::default().fg(rgb(150, 170, 210))),
+            Span::styled("  j/k", Style::default().fg(info_color())),
+            Span::styled(" · ", Style::default().fg(border_color())),
+            Span::styled("enter", Style::default().fg(info_color())),
+            Span::styled(" · ", Style::default().fg(border_color())),
+            Span::styled("esc", Style::default().fg(info_color())),
         ]));
     }
 
@@ -1405,15 +1408,15 @@ pub fn render_swarm_compact(
         })
         .count();
 
-    let sep_style = Style::default().fg(rgb(80, 80, 90));
+    let sep_style = Style::default().fg(border_color());
     let mut spans: Vec<Span<'static>> = vec![
-        Span::styled("🐝 ", Style::default().fg(rgb(255, 200, 100))),
+        Span::styled("🐝 ", Style::default().fg(accent_color())),
         Span::styled(
             format!("{active}/{} agents", members.len()),
             Style::default().fg(if active > 0 {
-                rgb(255, 200, 100)
+                accent_color()
             } else {
-                rgb(120, 120, 130)
+                pending_color()
             }),
         ),
     ];
@@ -1423,14 +1426,14 @@ pub fn render_swarm_compact(
         if used + 3 + disp_w(&text) <= width {
             used += 3 + disp_w(&text);
             spans.push(Span::styled(" · ", sep_style));
-            spans.push(Span::styled(text, Style::default().fg(rgb(160, 160, 170))));
+            spans.push(Span::styled(text, Style::default().fg(ai_text())));
         }
     }
     if attention > 0 {
         let text = format!("⚠{attention}");
         if used + 3 + disp_w(&text) <= width {
             spans.push(Span::styled(" · ", sep_style));
-            spans.push(Span::styled(text, Style::default().fg(rgb(255, 170, 80))));
+            spans.push(Span::styled(text, Style::default().fg(warning_color())));
         }
     }
     let mut out = vec![Line::from(spans)];
@@ -1474,19 +1477,19 @@ fn plan_progress_bar(done: u32, running: u32, total: u32, width: usize) -> Line<
     if done_w > 0 {
         spans.push(Span::styled(
             CELL.repeat(done_w),
-            Style::default().fg(rgb(100, 200, 100)),
+            Style::default().fg(success_color()),
         ));
     }
     if running_w > 0 {
         spans.push(Span::styled(
             CELL.repeat(running_w),
-            Style::default().fg(rgb(255, 200, 100)),
+            Style::default().fg(accent_color()),
         ));
     }
     if empty_w > 0 {
         spans.push(Span::styled(
             CELL.repeat(empty_w),
-            Style::default().fg(rgb(60, 60, 70)),
+            Style::default().fg(border_color()),
         ));
     }
     Line::from(spans)
@@ -1501,15 +1504,15 @@ fn dock_header(
     plan: Option<(u32, u32)>,
     width: usize,
 ) -> Line<'static> {
-    let sep_style = Style::default().fg(rgb(80, 80, 90));
+    let sep_style = Style::default().fg(border_color());
     let mut spans: Vec<Span<'static>> = vec![
-        Span::styled("🐝 ", Style::default().fg(rgb(255, 200, 100))),
+        Span::styled("🐝 ", Style::default().fg(accent_color())),
         Span::styled(
             format!("{active}/{total} active"),
             Style::default().fg(if active > 0 {
-                rgb(255, 200, 100)
+                accent_color()
             } else {
-                rgb(120, 120, 130)
+                pending_color()
             }),
         ),
     ];
@@ -1519,14 +1522,14 @@ fn dock_header(
         if used + 3 + disp_w(&text) <= width {
             used += 3 + disp_w(&text);
             spans.push(Span::styled(" · ", sep_style));
-            spans.push(Span::styled(text, Style::default().fg(rgb(160, 160, 170))));
+            spans.push(Span::styled(text, Style::default().fg(ai_text())));
         }
     }
     if attention > 0 {
         let text = format!("⚠{attention}");
         if used + 3 + disp_w(&text) <= width {
             spans.push(Span::styled(" · ", sep_style));
-            spans.push(Span::styled(text, Style::default().fg(rgb(255, 170, 80))));
+            spans.push(Span::styled(text, Style::default().fg(warning_color())));
         }
     }
     Line::from(spans)
@@ -1557,16 +1560,16 @@ fn dock_row(
         .max(1);
 
     let mut label_style = Style::default().fg(if selected {
-        rgb(235, 235, 245)
+        ai_text()
     } else {
-        rgb(170, 170, 180)
+        border_color()
     });
     if selected && focused {
         label_style = label_style.add_modifier(Modifier::BOLD);
     }
     let mut spans = vec![Span::styled(
         marker.to_string(),
-        Style::default().fg(if selected { accent } else { rgb(90, 90, 100) }),
+        Style::default().fg(if selected { accent } else { border_color() }),
     )];
     if !glyph.is_empty() {
         spans.push(Span::styled(glyph, Style::default().fg(accent)));
@@ -1578,7 +1581,7 @@ fn dock_row(
         Style::default().fg(accent),
     ));
     if let Some(todo) = todo {
-        spans.push(Span::styled(todo, Style::default().fg(rgb(130, 130, 140))));
+        spans.push(Span::styled(todo, Style::default().fg(dim_color())));
     }
     Line::from(spans)
 }
@@ -1598,10 +1601,10 @@ fn dock_tail_lines(member: &GalleryMember, width: usize, rows: usize) -> Vec<Lin
         .rev()
         .map(|l| {
             Line::from(vec![
-                Span::styled("  │ ", Style::default().fg(rgb(80, 80, 90))),
+                Span::styled("  │ ", Style::default().fg(border_color())),
                 Span::styled(
                     truncate_label(l, text_budget),
-                    Style::default().fg(rgb(160, 160, 170)),
+                    Style::default().fg(ai_text()),
                 ),
             ])
         })
@@ -1662,7 +1665,7 @@ fn render_hovered_detail(
     budget: usize,
 ) -> Vec<Line<'static>> {
     let accent = status_accent(&m.status);
-    let dim = rgb(120, 120, 130);
+    let dim = pending_color();
     const GUTTER: &str = "   ";
 
     // The age hint the adapter appends ('·'-prefixed meta) moves into the header.
@@ -1709,9 +1712,9 @@ fn hovered_detail_body(
     budget: usize,
     show_member_rail: bool,
 ) -> Vec<Line<'static>> {
-    let dim = rgb(120, 120, 130);
-    let text_fg = rgb(190, 190, 200);
-    let gutter_fg = rgb(80, 80, 90);
+    let dim = pending_color();
+    let text_fg = ai_text();
+    let gutter_fg = border_color();
     const GUTTER: &str = "   ";
     const BAR: &str = "│   ";
 
@@ -1751,13 +1754,13 @@ fn hovered_detail_body(
                 break;
             }
             let (glyph, glyph_fg, emph) = match todo.status.as_str() {
-                "completed" => ("✓".to_string(), rgb(100, 200, 100), false),
+                "completed" => ("✓".to_string(), success_color(), false),
                 "in_progress" => (
                     spinner_frame
                         .map(|frame| status_glyph("running", frame))
                         .unwrap_or("●")
                         .to_string(),
-                    rgb(255, 200, 100),
+                    accent_color(),
                     true,
                 ),
                 _ => ("○".to_string(), dim, false),
@@ -1800,10 +1803,10 @@ fn hovered_detail_body(
                             spinner_frame
                                 .map(|frame| status_glyph("running", frame))
                                 .unwrap_or("●"),
-                            rgb(255, 200, 100),
+                            accent_color(),
                         ),
-                        "error" => ("✗", rgb(230, 100, 100)),
-                        _ => ("✓", rgb(100, 200, 100)),
+                        "error" => ("✗", error_color()),
+                        _ => ("✓", success_color()),
                     };
                     let branch = if tool_idx + 1 == tool_count {
                         "└─"
@@ -1831,7 +1834,7 @@ fn hovered_detail_body(
                         Span::styled(format!("{tool_glyph} "), Style::default().fg(fg)),
                         Span::styled(
                             truncate_label(&label, nested_budget),
-                            Style::default().fg(rgb(155, 155, 165)),
+                            Style::default().fg(dim_color()),
                         ),
                     ]));
                 }
@@ -1886,7 +1889,7 @@ fn hovered_detail_body(
 }
 fn panel_header(total: usize, active: usize, focused: bool) -> Line<'static> {
     let mut spans = vec![
-        Span::styled("🐝 ", Style::default().fg(rgb(255, 200, 100))),
+        Span::styled("🐝 ", Style::default().fg(accent_color())),
         Span::styled(
             format!(
                 "{} agent{}{}",
@@ -1898,13 +1901,13 @@ fn panel_header(total: usize, active: usize, focused: bool) -> Line<'static> {
                     String::new()
                 }
             ),
-            Style::default().fg(rgb(160, 160, 170)),
+            Style::default().fg(ai_text()),
         ),
     ];
     if focused {
         spans.push(Span::styled(
             "  (j/k select · o pop out · esc)",
-            Style::default().fg(rgb(110, 110, 120)),
+            Style::default().fg(border_color()),
         ));
     }
     Line::from(spans)
@@ -1982,16 +1985,16 @@ fn list_row(member: &GalleryMember, selected: bool, focused: bool, width: usize)
     let label_w = disp_w(&label);
 
     let label_style = if selected {
-        Style::default().fg(rgb(235, 235, 245))
+        Style::default().fg(ai_text())
     } else {
-        Style::default().fg(rgb(170, 170, 180))
+        Style::default().fg(border_color())
     };
     let marker_style = if selected && focused {
         Style::default().fg(accent)
     } else if selected {
-        Style::default().fg(rgb(150, 150, 160))
+        Style::default().fg(dim_color())
     } else {
-        Style::default().fg(rgb(90, 90, 100))
+        Style::default().fg(border_color())
     };
 
     // Compute filler so the badge/age right-align.
@@ -2009,7 +2012,7 @@ fn list_row(member: &GalleryMember, selected: bool, focused: bool, width: usize)
     if let Some(age) = age {
         spans.push(Span::styled(
             format!(" {age}"),
-            Style::default().fg(rgb(110, 110, 120)),
+            Style::default().fg(border_color()),
         ));
     }
     Line::from(spans)

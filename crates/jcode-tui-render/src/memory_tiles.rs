@@ -1,4 +1,5 @@
 use chrono::{DateTime, Utc};
+use jcode_tui_style::theme::{border_color, dim_color, error_color, success_color, warning_color};
 use ratatui::prelude::*;
 
 #[derive(Clone)]
@@ -198,19 +199,19 @@ fn format_memory_updated_age(updated_at: DateTime<Utc>) -> String {
 
 fn memory_age_text_tint(updated_at: Option<DateTime<Utc>>) -> Color {
     let Some(updated_at) = updated_at else {
-        return Color::Rgb(140, 144, 152);
+        return border_color();
     };
     let age = Utc::now().signed_duration_since(updated_at);
     if age.num_hours() < 1 {
-        Color::Rgb(146, 156, 149)
+        success_color()
     } else if age.num_days() < 1 {
-        Color::Rgb(142, 148, 156)
+        dim_color()
     } else if age.num_days() < 7 {
-        Color::Rgb(145, 144, 154)
+        dim_color()
     } else if age.num_days() < 30 {
-        Color::Rgb(150, 143, 147)
+        warning_color()
     } else {
-        Color::Rgb(154, 144, 144)
+        error_color()
     }
 }
 
@@ -227,7 +228,7 @@ fn memory_tile_content_lines(
     let mut content_lines: Vec<Line<'static>> = Vec::new();
     for item in items {
         let text_fill_style = text_style.fg(memory_age_text_tint(item.updated_at));
-        let meta_fill_style = Style::default().fg(Color::Rgb(160, 165, 172));
+        let meta_fill_style = Style::default().fg(dim_color());
         let text_display_width = unicode_width::UnicodeWidthStr::width(item.content.as_str());
         if text_display_width <= item_width {
             let text = item.content.to_string();
