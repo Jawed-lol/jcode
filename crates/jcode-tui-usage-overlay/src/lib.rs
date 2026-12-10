@@ -6,7 +6,7 @@ use jcode_tui_style::theme::{
 };
 use ratatui::{
     prelude::*,
-    widgets::{Block, Borders, Paragraph, Wrap},
+    widgets::{Block, BorderType, Borders, Paragraph, Wrap},
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -419,6 +419,7 @@ impl UsageOverlay {
                 Span::styled(" clear / close ", Style::default().fg(muted_dark())),
             ]))
             .borders(Borders::ALL)
+            .border_type(BorderType::Rounded)
             .border_style(Style::default().fg(panel_border()));
         frame.render_widget(block, area);
 
@@ -464,6 +465,7 @@ impl UsageOverlay {
                 Style::default().fg(Color::White).bold(),
             ))
             .borders(Borders::ALL)
+            .border_type(BorderType::Rounded)
             .style(Style::default().bg(panel_bg()))
             .border_style(Style::default().fg(section_border()));
         let inner = block.inner(area);
@@ -536,6 +538,7 @@ impl UsageOverlay {
                 Style::default().fg(Color::White).bold(),
             ))
             .borders(Borders::ALL)
+            .border_type(BorderType::Rounded)
             .style(Style::default().bg(panel_bg()))
             .border_style(Style::default().fg(panel_border_active()));
         let inner = block.inner(area);
@@ -621,6 +624,7 @@ impl UsageOverlay {
                 Style::default().fg(Color::White).bold(),
             ))
             .borders(Borders::ALL)
+            .border_type(BorderType::Rounded)
             .style(Style::default().bg(panel_bg()))
             .border_style(Style::default().fg(border_color));
         let inner = block.inner(area);

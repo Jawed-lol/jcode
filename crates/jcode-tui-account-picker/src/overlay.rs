@@ -2,7 +2,7 @@ use anyhow::Result;
 use crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 use ratatui::{
     prelude::*,
-    widgets::{Block, Borders, Paragraph, Wrap},
+    widgets::{Block, BorderType, Borders, Paragraph, Wrap},
 };
 use std::collections::HashMap;
 
@@ -437,6 +437,7 @@ impl AccountPicker {
                 Span::styled(" clear / close ", Style::default().fg(muted_dark())),
             ]))
             .borders(Borders::ALL)
+            .border_type(BorderType::Rounded)
             .border_style(Style::default().fg(panel_border()));
         frame.render_widget(block, area);
 
@@ -482,6 +483,7 @@ impl AccountPicker {
                 Style::default().fg(Color::White).bold(),
             ))
             .borders(Borders::ALL)
+            .border_type(BorderType::Rounded)
             .style(Style::default().bg(panel_bg()))
             .border_style(Style::default().fg(section_border()));
         let inner = block.inner(area);
@@ -531,6 +533,7 @@ impl AccountPicker {
                 Style::default().fg(Color::White).bold(),
             ))
             .borders(Borders::ALL)
+            .border_type(BorderType::Rounded)
             .style(Style::default().bg(panel_bg()))
             .border_style(Style::default().fg(panel_border_active()));
         let list_inner = block.inner(area);
@@ -607,6 +610,7 @@ impl AccountPicker {
                 Style::default().fg(Color::White).bold(),
             ))
             .borders(Borders::ALL)
+            .border_type(BorderType::Rounded)
             .style(Style::default().bg(panel_bg()))
             .border_style(Style::default().fg(section_border()));
         let inner = block.inner(area);
