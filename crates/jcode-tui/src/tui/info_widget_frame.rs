@@ -14,25 +14,26 @@
 //! colliding with the left.
 
 use crate::tui::color_support::rgb;
+use jcode_tui_style::theme::{border_color, dim_color, system_message_color};
 use ratatui::prelude::*;
 use ratatui::widgets::Block;
 use unicode_width::UnicodeWidthStr;
 
 /// Widget name on the border: brighter than the border, still quiet.
 pub(crate) fn label(text: impl Into<String>) -> Span<'static> {
-    Span::styled(text.into(), Style::default().fg(rgb(175, 175, 190)).bold())
+    Span::styled(text.into(), Style::default().fg(system_message_color()).bold())
 }
 
 /// Secondary border text.
 pub(crate) fn dim(text: impl Into<String>) -> Span<'static> {
-    Span::styled(text.into(), Style::default().fg(rgb(125, 125, 140)))
+    Span::styled(text.into(), Style::default().fg(dim_color()))
 }
 
 /// Overflow marker such as `+3 more`.
 pub(crate) fn more(hidden: usize) -> Span<'static> {
     Span::styled(
         format!("+{hidden} more"),
-        Style::default().fg(rgb(110, 110, 125)),
+        Style::default().fg(border_color()),
     )
 }
 

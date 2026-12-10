@@ -126,9 +126,9 @@ pub(crate) fn native_scrollbar_thumb(
 
 pub(crate) fn native_scrollbar_thumb_color(focused: bool) -> Color {
     if focused {
-        rgb(188, 208, 240)
+        dim_color()
     } else {
-        rgb(136, 148, 172)
+        border_color()
     }
 }
 

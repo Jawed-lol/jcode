@@ -4,6 +4,7 @@ use super::info_widget::{
     InfoWidgetData,
     frame::{self, Framed},
 };
+use jcode_tui_style::theme::dim_color;
 use ratatui::prelude::*;
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
@@ -81,7 +82,7 @@ pub(super) fn render_cloud_directories(data: &InfoWidgetData, inner: Rect) -> Fr
         };
         Line::from(Span::styled(
             text,
-            Style::default().fg(crate::tui::color_support::rgb(170, 170, 185)),
+            Style::default().fg(dim_color()),
         ))
     };
     card.lines.push(if path_width > 0 {

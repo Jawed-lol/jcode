@@ -12,6 +12,7 @@ use super::{App, DisplayMessage, SessionPickerMode};
 use crate::import::repo_ranking::{self, SessionLocation};
 use crate::tui::session_picker::{SessionPicker, load_sessions};
 use chrono::Utc;
+use jcode_tui_style::theme::accent_color;
 use crossterm::event::KeyCode;
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
@@ -1023,7 +1024,7 @@ impl App {
     fn onboarding_start_choice_banner_lines() -> Vec<ratatui::text::Line<'static>> {
         use ratatui::style::{Color, Modifier, Style};
         use ratatui::text::{Line, Span};
-        let accent = crate::tui::color_support::rgb(186, 139, 255);
+        let accent = accent_color();
         vec![
             Line::from(vec![Span::styled(
                 "Welcome to jcode 🎉",

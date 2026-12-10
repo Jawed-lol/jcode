@@ -1,4 +1,5 @@
 use super::*;
+use jcode_tui_style::theme::{dim_color, warning_color};
 
 const TIP_CYCLE_SECONDS: u64 = 15;
 const STATUS_TIP_PERIOD_SECONDS: u64 = 90;
@@ -110,14 +111,14 @@ pub(super) fn render_tips_widget(inner: Rect) -> super::frame::Framed {
         .map(|line_text| {
             Line::from(Span::styled(
                 line_text,
-                Style::default().fg(rgb(160, 160, 175)),
+                Style::default().fg(dim_color()),
             ))
         })
         .collect();
 
     super::frame::Framed::body(lines)
         .title(Line::from(vec![
-            Span::styled("💡 ", Style::default().fg(rgb(255, 210, 80))),
+            Span::styled("💡 ", Style::default().fg(warning_color())),
             super::frame::label("Did you know?"),
         ]))
         .footer(super::frame::dim(format!("rotates {TIP_CYCLE_SECONDS}s")))
@@ -126,6 +127,7 @@ pub(super) fn render_tips_widget(inner: Rect) -> super::frame::Framed {
 #[cfg(test)]
 mod footer_tests {
     use super::*;
+use jcode_tui_style::theme::{dim_color, warning_color};
 
     #[test]
     fn tip_footer_explains_rotation_not_content() {

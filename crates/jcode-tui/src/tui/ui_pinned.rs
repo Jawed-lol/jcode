@@ -610,7 +610,7 @@ pub(super) fn draw_side_panel_markdown(
     title_parts.push(Span::styled(
         page.title.clone(),
         Style::default()
-            .fg(rgb(180, 200, 255))
+            .fg(info_color())
             .add_modifier(ratatui::style::Modifier::BOLD),
     ));
     title_parts.push(Span::styled(
