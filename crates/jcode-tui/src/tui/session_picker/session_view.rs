@@ -8,6 +8,7 @@
 use crate::message::ToolCall;
 use crate::tui::info_widget::InfoWidgetData;
 use crate::tui::{DisplayMessage, ProcessingStatus, TuiState, markdown};
+use jcode_tui_style::theme::warning_color;
 use ratatui::text::Line;
 use std::time::Duration;
 
@@ -465,7 +466,7 @@ pub(crate) fn highlight_buffer_matches(
                 {
                     for (x, _) in &cells[i..i + needle.len()] {
                         if let Some(cell) = buf.cell_mut((*x, y)) {
-                            cell.set_fg(Color::Rgb(255, 214, 90));
+                            cell.set_fg(warning_color());
                             cell.modifier.insert(Modifier::BOLD);
                         }
                     }
