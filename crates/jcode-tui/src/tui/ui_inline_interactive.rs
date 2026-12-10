@@ -881,7 +881,7 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
             if unavailable {
                 Style::default().fg(error_color()).bold()
             } else if is_row_selected {
-                Style::default().fg(Color::White).bold()
+                Style::default().fg(ai_text()).bold()
             } else {
                 Style::default().fg(dim_color())
             },
@@ -902,7 +902,7 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
         let mut primary_style = if unavailable {
             Style::default().fg(border_color())
         } else if is_row_selected && col == 0 {
-            Style::default().fg(Color::White).bg(dim_color()).bold()
+            Style::default().fg(ai_text()).bg(dim_color()).bold()
         } else if let Some(color) = account_action_color {
             Style::default().fg(color).bold()
         } else if entry.is_current {
@@ -979,7 +979,7 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
             let state_style = if unavailable {
                 Style::default().fg(border_color())
             } else if is_row_selected {
-                Style::default().fg(Color::White).bg(dim_color()).bold()
+                Style::default().fg(ai_text()).bg(dim_color()).bold()
             } else if entry.is_current {
                 Style::default().fg(accent_color()).bold()
             } else if let Some(color) = account_action_color {
@@ -1069,7 +1069,7 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
         let provider_style = if unavailable {
             Style::default().fg(border_color())
         } else if is_row_selected && col == 1 {
-            Style::default().fg(Color::White).bg(dim_color()).bold()
+            Style::default().fg(ai_text()).bg(dim_color()).bold()
         } else {
             Style::default().fg(info_color())
         };
@@ -1082,7 +1082,7 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
         let via_style = if unavailable {
             Style::default().fg(border_color())
         } else if is_row_selected && col == 2 {
-            Style::default().fg(Color::White).bg(dim_color()).bold()
+            Style::default().fg(ai_text()).bg(dim_color()).bold()
         } else if is_usage_picker {
             Style::default().fg(accent_color())
         } else {

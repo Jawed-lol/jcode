@@ -1691,14 +1691,14 @@ impl SessionPicker {
                     Span::styled(
                         message.to_string(),
                         Style::default()
-                            .fg(Color::White)
+                            .fg(ai_text())
                             .add_modifier(Modifier::BOLD),
                     ),
                 ]),
                 Line::from(""),
                 Line::from(vec![Span::styled(
                     "The picker will update as soon as the session index is ready.",
-                    Style::default().fg(Color::DarkGray),
+                    Style::default().fg(border_color()),
                 )]),
             ];
             let paragraph = Paragraph::new(body).block(block);
@@ -1722,7 +1722,7 @@ impl SessionPicker {
                 .border_style(Style::default().fg(empty_border_color));
             let paragraph = Paragraph::new("No session selected")
                 .block(block)
-                .style(Style::default().fg(Color::DarkGray));
+                .style(Style::default().fg(border_color()));
             frame.render_widget(paragraph, area);
             return;
         };
@@ -2310,7 +2310,7 @@ impl SessionPicker {
                 Span::styled(
                     &self.search_query,
                     Style::default()
-                        .fg(Color::White)
+                        .fg(ai_text())
                         .add_modifier(Modifier::BOLD),
                 ),
                 Span::styled(cursor_char, Style::default().fg(accent_color())),
@@ -2368,7 +2368,7 @@ impl SessionPicker {
                     jcode_core::util::truncate_str(session_id, 12)
                 ),
                 Style::default()
-                    .fg(Color::White)
+                    .fg(ai_text())
                     .add_modifier(Modifier::BOLD),
             )),
             Line::from(""),

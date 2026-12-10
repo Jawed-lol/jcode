@@ -1,7 +1,7 @@
 use super::*;
 
 pub(super) fn hotkey(text: &'static str) -> Span<'static> {
-    Span::styled(text, Style::default().fg(Color::White).bg(Color::DarkGray))
+    Span::styled(text, Style::default().fg(ai_text()).bg(border_color()))
 }
 
 pub(super) fn provider_header_line(

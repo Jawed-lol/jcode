@@ -669,7 +669,7 @@ fn activity_summary_lines(today: &str, lifetime: &str, width: usize) -> Vec<Line
 /// Provider name in bold, with a qualifier such as "(ChatGPT)" or "- work"
 /// dimmed so the brand reads first.
 fn card_title_spans(title: &str) -> Vec<Span<'static>> {
-    let strong = Style::default().fg(Color::White).bold();
+    let strong = Style::default().fg(ai_text()).bold();
     let split = title
         .find(" (")
         .or_else(|| title.find(" - "))
@@ -864,7 +864,7 @@ pub(crate) fn usage_styled_line(raw: &str) -> Line<'static> {
     if let Some(heading) = raw.strip_prefix("# ") {
         return Line::from(Span::styled(
             heading.to_owned(),
-            Style::default().fg(Color::White).bold(),
+            Style::default().fg(ai_text()).bold(),
         ));
     }
     for (prefix, marker, percent) in [("+ ", "+", 0.0), ("~ ", "~", 70.0), ("! ", "!", 90.0)] {
@@ -873,7 +873,7 @@ pub(crate) fn usage_styled_line(raw: &str) -> Line<'static> {
             let (name, status) = account.rsplit_once(" - ").unwrap_or((account, ""));
             let mut spans = vec![
                 Span::styled(format!("{marker} "), style.bold()),
-                Span::styled(name.to_owned(), Style::default().fg(Color::White).bold()),
+                Span::styled(name.to_owned(), Style::default().fg(ai_text()).bold()),
             ];
             if !status.is_empty() {
                 spans.push(Span::styled(format!(" · {status}"), style.dim()));

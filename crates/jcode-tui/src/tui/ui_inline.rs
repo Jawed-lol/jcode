@@ -86,7 +86,7 @@ fn draw_inline_view(
     let mut lines: Vec<Line> = Vec::new();
     let mut header_spans = vec![Span::styled(
         view.title.clone(),
-        Style::default().fg(Color::White).bold(),
+        Style::default().fg(ai_text()).bold(),
     )];
     if let Some(status) = view.status.as_ref() {
         header_spans.push(Span::styled(

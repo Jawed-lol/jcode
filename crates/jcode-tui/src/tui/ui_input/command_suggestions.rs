@@ -1,4 +1,5 @@
 use super::*;
+use jcode_tui_style::theme::selection_bg_color;
 
 pub(super) fn command_suggestion_lines(
     app: &dyn TuiState,
@@ -36,12 +37,15 @@ pub(super) fn command_suggestion_lines(
         for (i, (cmd, desc)) in limited.iter().enumerate() {
             let is_selected = i == selected_visible;
             let description_style = if is_selected {
-                Style::default().fg(asap_color())
+                Style::default().bg(selection_bg_color())
             } else {
                 Style::default().fg(dim_color())
             };
             let command_style = if is_selected {
-                Style::default().fg(asap_color())
+                Style::default()
+                    .fg(accent_color())
+                    .bg(selection_bg_color())
+                    .add_modifier(Modifier::BOLD)
             } else {
                 Style::default().fg(ai_text())
             };

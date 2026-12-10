@@ -264,7 +264,8 @@ impl SessionPicker {
         let recently_closed = self.session_recently_closed(session);
         let name_style = if is_selected {
             Style::default()
-                .fg(success_color())
+                .fg(accent_color())
+                .bg(selection_bg_color())
                 .add_modifier(Modifier::BOLD)
         } else if recently_closed {
             Style::default()
