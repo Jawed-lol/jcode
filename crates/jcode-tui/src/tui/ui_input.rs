@@ -1208,8 +1208,6 @@ pub(crate) fn preview_overscroll_line_for_host(
     Line::from(spans).alignment(Alignment::Right)
 }
 
-/// Model name color on the overscroll status line.
-const OVERSCROLL_MODEL_PINK: Color = Color::Rgb(255, 135, 200);
 
 /// Raw facts for the overscroll status line, before width fitting.
 struct OverscrollFacts {
@@ -1394,7 +1392,7 @@ fn overscroll_fact_spans(
     if let Some(model) = &facts.model {
         let mut group = vec![Span::styled(
             model.clone(),
-            Style::default().fg(OVERSCROLL_MODEL_PINK).bold(),
+            Style::default().fg(user_color()).bold(),
         )];
         if levels.model == 0
             && let Some(effort) = &facts.effort

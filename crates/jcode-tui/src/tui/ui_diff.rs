@@ -1,12 +1,13 @@
 use crate::{message::ToolCall, tui::ui::tools_ui};
+use jcode_tui_style::theme::{error_color, success_color};
 use ratatui::prelude::*;
 
 pub(super) fn diff_add_color() -> Color {
-    Color::Rgb(100, 200, 100)
+    success_color()
 }
 
 pub(super) fn diff_del_color() -> Color {
-    Color::Rgb(200, 100, 100)
+    error_color()
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
