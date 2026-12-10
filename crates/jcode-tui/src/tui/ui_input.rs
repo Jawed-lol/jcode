@@ -14,8 +14,9 @@ use super::selection_highlight::highlight_line_selection;
 use super::tools_ui::{get_tool_activity_detail, summarize_batch_running_tools_compact};
 use super::visual_debug::{self, FrameCaptureBuilder};
 use super::{
-    ProcessingStatus, TuiState, accent_color, ai_color, asap_color, dim_color, pending_color,
-    queued_color, rainbow_prompt_color, user_color,
+    ProcessingStatus, TuiState, accent_color, ai_color, ai_text, asap_color, border_color,
+    dim_color, error_color, info_color, pending_color, queued_color, rainbow_prompt_color,
+    success_color, system_message_color, user_color, warning_color,
 };
 use crate::message::ConnectionPhase;
 use crate::tui::app;
@@ -150,9 +151,9 @@ pub(super) fn draw_prompt_history_search_overlay(
     };
     const VISIBLE_LIMIT: usize = 8;
 
-    let accent = Style::default().fg(rgb(255, 213, 128));
+    let accent = Style::default().fg(asap_color());
     let dim = Style::default().fg(dim_color());
-    let normal = Style::default().fg(rgb(128, 203, 196));
+    let normal = Style::default().fg(ai_text());
 
     let mut lines: Vec<Line<'static>> = Vec::new();
     lines.push(Line::from(vec![
@@ -828,7 +829,7 @@ pub(super) fn live_processing_status_line(
             };
             return Line::from(vec![Span::styled(
                 format!("{glyph} {} · {elapsed}", single_line(reason)),
-                Style::default().fg(rgb(225, 165, 90)),
+                Style::default().fg(warning_color()),
             )]);
         }
     };
@@ -953,7 +954,7 @@ fn streaming_status_spans(
     spans.push(Span::styled(
         format!(" {}", status_text),
         Style::default().fg(if has_warning {
-            rgb(255, 193, 7)
+            warning_color()
         } else {
             dim_color()
         }),
@@ -1267,7 +1268,7 @@ fn overscroll_fact_spans(
     facts: &OverscrollFacts,
     levels: OverscrollLevels,
 ) -> Vec<Vec<Span<'static>>> {
-    let muted = Style::default().fg(rgb(140, 140, 150));
+    let muted = Style::default().fg(dim_color());
     let mut out: Vec<Vec<Span<'static>>> = Vec::new();
 
     let machine_spans = |levels: OverscrollLevels| -> Vec<Span<'static>> {
@@ -1276,8 +1277,8 @@ fn overscroll_fact_spans(
         };
         let is_serverless = machine.to_ascii_lowercase().starts_with("serverless");
         if is_serverless {
-            let icon = Style::default().fg(rgb(142, 134, 178));
-            let label = Style::default().fg(rgb(162, 154, 194));
+            let icon = Style::default().fg(pending_color());
+            let label = Style::default().fg(ai_text());
             let mut spans = vec![Span::styled("☁ ", icon)];
             if levels.machine == 0 {
                 spans.push(Span::styled(overscroll_truncate_label(machine, 24), label));
@@ -1287,7 +1288,7 @@ fn overscroll_fact_spans(
             }
             return spans;
         }
-        let cloud = Style::default().fg(rgb(170, 200, 255));
+        let cloud = Style::default().fg(info_color());
         let mut spans = vec![Span::styled("☁ ", cloud)];
         if levels.machine == 0 {
             spans.push(Span::styled(
@@ -1312,7 +1313,7 @@ fn overscroll_fact_spans(
         };
         let mut group = machine_spans(levels);
         if group.is_empty() {
-            group.push(Span::styled(" ", Style::default().fg(rgb(140, 180, 255))));
+            group.push(Span::styled(" ", Style::default().fg(info_color())));
         }
         group.push(Span::styled(label, muted));
         out.push(group);
@@ -1329,7 +1330,7 @@ fn overscroll_fact_spans(
         if let Some(label) = label {
             out.push(vec![Span::styled(
                 format!(" {label}"),
-                Style::default().fg(rgb(150, 170, 140)),
+                Style::default().fg(success_color()),
             )]);
         }
     }
@@ -1514,7 +1515,7 @@ fn overscroll_truncate_spans(spans: Vec<Span<'static>>, max_width: usize) -> Vec
         }
         break;
     }
-    out.push(Span::styled("…", Style::default().fg(rgb(100, 100, 110))));
+    out.push(Span::styled("…", Style::default().fg(border_color())));
     out
 }
 
@@ -1556,20 +1557,20 @@ fn overscroll_git_status_spans(
 ) -> Option<Vec<Span<'static>>> {
     let parts: Vec<(usize, &str, Color)> = match level {
         0 => vec![
-            (info.modified, "~", rgb(240, 200, 80)),
-            (info.staged, "+", rgb(100, 200, 100)),
-            (info.untracked, "?", rgb(140, 140, 150)),
-            (info.ahead, "↑", rgb(100, 200, 100)),
-            (info.behind, "↓", rgb(255, 140, 100)),
+            (info.modified, "~", warning_color()),
+            (info.staged, "+", success_color()),
+            (info.untracked, "?", dim_color()),
+            (info.ahead, "↑", success_color()),
+            (info.behind, "↓", error_color()),
         ],
         1 => vec![
             (
                 info.modified + info.staged + info.untracked,
                 "±",
-                rgb(240, 200, 80),
+                warning_color(),
             ),
-            (info.ahead, "↑", rgb(100, 200, 100)),
-            (info.behind, "↓", rgb(255, 140, 100)),
+            (info.ahead, "↑", success_color()),
+            (info.behind, "↓", error_color()),
         ],
         _ => return None,
     };
@@ -1660,15 +1661,15 @@ fn overscroll_auth_label(
     match method {
         AuthMethod::Unknown => None,
         AuthMethod::ApiKey | AuthMethod::AnthropicApiKey | AuthMethod::OpenAIApiKey => {
-            Some(("API key", rgb(180, 180, 190)))
+            Some(("API key", system_message_color()))
         }
         AuthMethod::OpenRouterApiKey | AuthMethod::OpenCodeApiKey => {
-            Some(("API key", rgb(140, 180, 255)))
+            Some(("API key", info_color()))
         }
-        AuthMethod::AnthropicOAuth => Some(("OAuth", rgb(255, 160, 100))),
-        AuthMethod::OpenAIOAuth => Some(("OAuth", rgb(100, 200, 180))),
-        AuthMethod::CopilotOAuth => Some(("OAuth", rgb(110, 200, 140))),
-        AuthMethod::GeminiOAuth => Some(("OAuth", rgb(120, 190, 255))),
+        AuthMethod::AnthropicOAuth => Some(("OAuth", warning_color())),
+        AuthMethod::OpenAIOAuth => Some(("OAuth", success_color())),
+        AuthMethod::CopilotOAuth => Some(("OAuth", success_color())),
+        AuthMethod::GeminiOAuth => Some(("OAuth", info_color())),
     }
 }
 
@@ -1755,11 +1756,11 @@ fn overscroll_context_percentage(used: usize, limit: usize) -> Span<'static> {
     // Match the info widget usage bar palette (based on remaining context).
     let left_pct = 100u16.saturating_sub(pct);
     let fill_color = if left_pct <= 20 {
-        rgb(255, 100, 100)
+        error_color()
     } else if left_pct <= 50 {
-        rgb(255, 200, 100)
+        warning_color()
     } else {
-        rgb(100, 200, 100)
+        success_color()
     };
     Span::styled(format!("{}%", pct), Style::default().fg(fill_color).bold())
 }
@@ -2174,9 +2175,9 @@ fn wrap_input_text_with_ghost<'a>(
                 .find(|(range, _)| range.contains(&position))
             {
                 let color = if *present {
-                    rgb(102, 204, 221)
+                    info_color()
                 } else {
-                    rgb(255, 193, 7)
+                    warning_color()
                 };
                 Style::default().fg(color).bold()
             } else {
@@ -2216,17 +2217,17 @@ fn send_mode_indicator(app: &dyn TuiState) -> (&'static str, Color) {
     if mode.is_shell() {
         ("$", shell_mode_color())
     } else if app.next_prompt_new_session_armed() {
-        ("↗", rgb(120, 200, 255))
+        ("↗", info_color())
     } else if app.queue_mode() {
         ("⏳", queued_color())
     } else if let Some(ref conn) = app.connection_type() {
         let lower = conn.to_lowercase();
         if lower.contains("websocket") {
-            ("󰌘", rgb(100, 200, 180))
+            ("󰌘", success_color())
         } else if lower.contains("subprocess") || lower.contains("cli") {
-            ("󰆍", rgb(180, 160, 220))
+            ("󰆍", accent_color())
         } else {
-            ("󰖟", rgb(140, 180, 255))
+            ("󰖟", info_color())
         }
     } else {
         ("", asap_color())
