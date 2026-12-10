@@ -3,6 +3,10 @@ use super::{
     rgb,
 };
 use crate::tui::TuiState;
+use jcode_tui_style::theme::{
+    border_color, error_color, info_color, selection_bg_color, success_color,
+    system_message_color, user_bg, warning_color,
+};
 use crate::tui::info_widget::WidgetPlacement;
 use ratatui::{
     prelude::*,
@@ -36,14 +40,14 @@ pub(super) fn draw_changelog_overlay(
             lines.push(Line::from(Span::styled(
                 heading,
                 Style::default()
-                    .fg(rgb(200, 200, 220))
+                    .fg(system_message_color())
                     .add_modifier(Modifier::BOLD),
             )));
             lines.push(Line::from(""));
             for entry in &group.entries {
                 lines.push(Line::from(vec![
                     Span::styled("    • ", Style::default().fg(dim_color())),
-                    Span::styled(entry.clone(), Style::default().fg(rgb(170, 170, 185))),
+                    Span::styled(entry.clone(), Style::default().fg(dim_color())),
                 ]));
             }
             lines.push(Line::from(""));
@@ -71,7 +75,7 @@ pub(super) fn draw_changelog_overlay(
         .title(Span::styled(
             title,
             Style::default()
-                .fg(rgb(200, 200, 220))
+                .fg(system_message_color())
                 .add_modifier(Modifier::BOLD),
         ))
         .title_bottom(Line::from(Span::styled(
@@ -158,7 +162,7 @@ pub(super) fn draw_commit_log_overlay(
         frame.render_widget(
             Paragraph::new(Line::from(Span::styled(
                 format!(" {error}"),
-                Style::default().fg(rgb(240, 110, 110)),
+                Style::default().fg(error_color()),
             ))),
             inner,
         );
@@ -182,14 +186,14 @@ pub(super) fn draw_commit_log_overlay(
         .saturating_sub(height / 2)
         .min(overlay.entries.len().saturating_sub(height));
 
-    let hash_style = Style::default().fg(rgb(200, 180, 120));
+    let hash_style = Style::default().fg(warning_color());
     let date_style = Style::default().fg(dim_color());
-    let author_style = Style::default().fg(rgb(130, 170, 230));
+    let author_style = Style::default().fg(info_color());
     let refs_style = Style::default()
         .fg(accent_color())
         .add_modifier(Modifier::BOLD);
-    let subject_style = Style::default().fg(rgb(220, 220, 230));
-    let selected_bg = rgb(45, 50, 65);
+    let subject_style = Style::default().fg(system_message_color());
+    let selected_bg = selection_bg_color();
 
     let lines: Vec<Line<'static>> = overlay
         .entries
@@ -225,10 +229,10 @@ pub(super) fn draw_help_overlay(frame: &mut Frame, area: Rect, scroll: usize, ap
     let section_style = Style::default()
         .fg(accent_color())
         .add_modifier(Modifier::BOLD);
-    let cmd_style = Style::default().fg(rgb(230, 230, 240));
-    let desc_style = Style::default().fg(rgb(150, 150, 165));
-    let key_style = Style::default().fg(rgb(200, 180, 120));
-    let sep_style = Style::default().fg(rgb(50, 50, 55));
+    let cmd_style = Style::default().fg(system_message_color());
+    let desc_style = Style::default().fg(dim_color());
+    let key_style = Style::default().fg(warning_color());
+    let sep_style = Style::default().fg(border_color());
 
     let mut lines: Vec<Line<'static>> = Vec::new();
 
@@ -738,7 +742,7 @@ pub(super) fn draw_help_overlay(frame: &mut Frame, area: Rect, scroll: usize, ap
         .title(Span::styled(
             title,
             Style::default()
-                .fg(rgb(200, 200, 220))
+                .fg(system_message_color())
                 .add_modifier(Modifier::BOLD),
         ))
         .title_bottom(Line::from(Span::styled(
@@ -766,7 +770,7 @@ pub(super) fn draw_model_status_overlay(
     let title_style = Style::default()
         .fg(accent_color())
         .add_modifier(Modifier::BOLD);
-    let text_style = Style::default().fg(rgb(210, 210, 220));
+    let text_style = Style::default().fg(system_message_color());
     let dim_style = Style::default().fg(dim_color());
 
     let mut lines: Vec<Line<'static>> = Vec::new();
@@ -816,9 +820,9 @@ fn model_status_line_style(raw: &str, default: Style) -> Style {
         CoverageLineStyle::Title => Style::default()
             .fg(accent_color())
             .add_modifier(Modifier::BOLD),
-        CoverageLineStyle::Pass => Style::default().fg(rgb(120, 220, 150)),
-        CoverageLineStyle::Fail => Style::default().fg(rgb(240, 110, 110)),
-        CoverageLineStyle::Warn => Style::default().fg(rgb(235, 190, 105)),
+        CoverageLineStyle::Pass => Style::default().fg(success_color()),
+        CoverageLineStyle::Fail => Style::default().fg(error_color()),
+        CoverageLineStyle::Warn => Style::default().fg(warning_color()),
         CoverageLineStyle::Dim => Style::default().fg(dim_color()),
         CoverageLineStyle::Plain => default,
     }

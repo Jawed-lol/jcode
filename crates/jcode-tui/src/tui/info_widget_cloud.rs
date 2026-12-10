@@ -6,6 +6,7 @@ use super::info_widget::{
     frame::{self, Framed},
     render_usage_limit_bar,
 };
+use jcode_tui_style::theme::{dim_color, error_color, success_color, warning_color};
 use ratatui::prelude::*;
 use std::time::SystemTime;
 use unicode_width::UnicodeWidthChar;
@@ -49,7 +50,7 @@ fn row(text: impl Into<String>, width: u16) -> Line<'static> {
     fit(Line::from(clean(&text.into())), width)
 }
 fn value_style() -> Style {
-    Style::default().fg(crate::tui::color_support::rgb(170, 170, 185))
+    Style::default().fg(dim_color())
 }
 /// Dim label, bright value. `label` should include its trailing separator.
 fn kv(label: &str, value: impl Into<String>, width: u16) -> Line<'static> {
@@ -64,9 +65,9 @@ fn kv(label: &str, value: impl Into<String>, width: u16) -> Line<'static> {
 fn state_style(state: &str) -> Style {
     use crate::tui::color_support::rgb;
     match state {
-        "Ready" => Style::default().fg(rgb(110, 200, 120)),
-        "Loading" | "Reconnecting" => Style::default().fg(rgb(230, 190, 90)),
-        _ => Style::default().fg(rgb(230, 100, 100)),
+        "Ready" => Style::default().fg(success_color()),
+        "Loading" | "Reconnecting" => Style::default().fg(warning_color()),
+        _ => Style::default().fg(error_color()),
     }
 }
 /// Show RFC 3339 transfer stamps as local `YYYY-MM-DD HH:MM`.

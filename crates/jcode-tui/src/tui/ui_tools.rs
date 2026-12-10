@@ -4,6 +4,7 @@ mod browser_summary;
 use browser_summary::browser_summary;
 
 use super::{dim_color, rgb, tool_color, truncate_line_preserving_suffix_to_width};
+use jcode_tui_style::theme::{accent_color, error_color, warning_color};
 use ratatui::prelude::*;
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
@@ -1421,11 +1422,11 @@ pub(super) fn tool_usage_spans(
         return vec![Span::styled(label, Style::default().fg(token_color))];
     };
     let duration_color = if seconds >= 60.0 {
-        rgb(224, 118, 118)
+        error_color()
     } else if seconds >= 10.0 {
-        rgb(214, 184, 92)
+        warning_color()
     } else {
-        rgb(118, 118, 118)
+        dim_color()
     };
     vec![
         Span::styled(
@@ -1449,9 +1450,9 @@ pub(super) fn render_batch_subcall_line(
     let token_badge = output_content.map(|content| {
         let tokens = crate::util::estimate_tokens(content);
         let color = match crate::util::approx_tool_output_token_severity(tokens) {
-            crate::util::ApproxTokenSeverity::Normal => rgb(118, 118, 118),
-            crate::util::ApproxTokenSeverity::Warning => rgb(214, 184, 92),
-            crate::util::ApproxTokenSeverity::Danger => rgb(224, 118, 118),
+            crate::util::ApproxTokenSeverity::Normal => dim_color(),
+            crate::util::ApproxTokenSeverity::Warning => warning_color(),
+            crate::util::ApproxTokenSeverity::Danger => error_color(),
         };
         (
             tool_usage_label(

@@ -8,6 +8,7 @@
 use super::InfoWidgetData;
 use super::frame::{self, Framed};
 use crate::tui::color_support::rgb;
+use jcode_tui_style::theme::{accent_color, dim_color, info_color, warning_color};
 use ratatui::prelude::*;
 
 /// Content rows the Runtime widget renders, mirroring [`render_model_widget`].
@@ -92,8 +93,8 @@ impl RuntimeRow {
 }
 
 fn runtime_rows(data: &InfoWidgetData) -> Vec<RuntimeRow> {
-    let accent = rgb(140, 180, 255);
-    let muted = rgb(140, 140, 150);
+    let accent = info_color();
+    let muted = dim_color();
     let mut rows = Vec::new();
 
     let is_openai = data
@@ -103,13 +104,13 @@ fn runtime_rows(data: &InfoWidgetData) -> Vec<RuntimeRow> {
     if is_openai && let Some(tier) = data.service_tier.as_deref().and_then(short_service_tier) {
         rows.push(RuntimeRow {
             icon: "⚡",
-            icon_color: rgb(200, 140, 255),
+            icon_color: accent_color(),
             text: if tier.contains(" ← ") || tier.ends_with(" ?") {
                 tier.to_string()
             } else {
                 format!("{tier} tier")
             },
-            text_color: rgb(200, 140, 255),
+            text_color: accent_color(),
         });
     }
 
@@ -118,7 +119,7 @@ fn runtime_rows(data: &InfoWidgetData) -> Vec<RuntimeRow> {
             icon: "☁",
             icon_color: accent,
             text: format!("via {upstream}"),
-            text_color: rgb(220, 190, 120),
+            text_color: warning_color(),
         });
     }
 

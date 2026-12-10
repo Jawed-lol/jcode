@@ -81,12 +81,12 @@ impl SessionPicker {
         };
         let query = if self.search_query.is_empty() && !self.search_active {
             Line::from(vec![
-                Span::styled(" / ", Style::default().fg(rgb(186, 139, 255))),
-                Span::styled("Search sessions", Style::default().fg(rgb(130, 130, 145))),
+                Span::styled(" / ", Style::default().fg(accent_color())),
+                Span::styled("Search sessions", Style::default().fg(dim_color())),
             ])
         } else {
             Line::from(vec![
-                Span::styled(" 🔍 ", Style::default().fg(rgb(186, 139, 255))),
+                Span::styled(" 🔍 ", Style::default().fg(accent_color())),
                 Span::styled(
                     self.search_query.clone(),
                     Style::default()
@@ -95,14 +95,14 @@ impl SessionPicker {
                 ),
                 Span::styled(
                     if self.search_active { "▎" } else { "" },
-                    Style::default().fg(rgb(186, 139, 255)),
+                    Style::default().fg(accent_color()),
                 ),
             ])
         };
         let query =
             jcode_tui_render::truncate_line_with_ellipsis_to_width(&query, search.width as usize);
         frame.render_widget(
-            Paragraph::new(query).style(Style::default().bg(rgb(25, 25, 30))),
+            Paragraph::new(query).style(Style::default().bg(user_bg())),
             search,
         );
         let controls_height = banner_rows + search.height;
