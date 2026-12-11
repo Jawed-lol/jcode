@@ -1,3 +1,6 @@
+#[path = "app_cache_prefix.rs"]
+mod cache_prefix;
+
 #[path = "app/cache_fingerprints.rs"]
 mod cache_fingerprints;
 mod cache_request;
@@ -58,6 +61,7 @@ pub enum AppRuntimeMode {
 
 mod auth;
 mod auth_account_picker_saved_accounts;
+mod auth_antigravity_cli;
 mod auth_remote;
 mod cache_diagnostics;
 mod catchup;
@@ -102,6 +106,7 @@ pub(crate) mod onboarding_flow;
 mod onboarding_flow_control;
 pub(crate) mod onboarding_graph;
 mod onboarding_repair;
+pub(crate) mod onboarding_serverless;
 mod onboarding_sim;
 mod productivity;
 mod prompt_history;
@@ -109,6 +114,7 @@ mod remote;
 mod remote_header_hint;
 mod remote_notifications;
 mod replay;
+pub use replay::ReplayFacts;
 mod replay_export;
 mod response_output;
 pub(crate) mod run_shell;
@@ -162,7 +168,7 @@ pub(crate) fn has_safe_slash_command_token(input: &str) -> bool {
 pub(crate) const COMMAND_SUGGESTION_VISIBLE_LIMIT: usize = 8;
 
 fn active_runtime_provider_key() -> Option<String> {
-    std::env::var("JCODE_RUNTIME_PROVIDER")
+    jcode_env::var("JCODE_RUNTIME_PROVIDER")
         .ok()
         .map(|value| value.trim().to_ascii_lowercase())
         .filter(|value| !value.is_empty())
@@ -1345,6 +1351,8 @@ pub struct App {
     remote_client_instance_id: String,
     remote_provider_name: Option<String>,
     remote_provider_model: Option<String>,
+    /// Saved-session facts supplied alongside an offline replay file.
+    replay_facts: Option<replay::ReplayFacts>,
     /// Monotonic counter bumped each time the server pushes a fresh remote model
     /// catalog snapshot (`AvailableModelsUpdated`). The onboarding readiness
     /// validation uses this to wait for the post-login catalog refresh to land
@@ -1600,6 +1608,8 @@ pub struct App {
     /// they are allowed to be unread until it does.
     #[allow(dead_code)]
     pinned_todos_payload: Option<String>,
+    /// Lane bottleneck summary for the top of the pinned todo band.
+    pinned_plan_balance_row: Option<String>,
     /// Hash of the todo payload behind `pinned_todos_payload`, used to skip
     /// re-serializing when nothing changed between ticks.
     #[allow(dead_code)]
@@ -1871,6 +1881,9 @@ pub struct App {
     // input box if the turn fails (e.g. "token refresh needed") so the user does not
     // lose what they typed and can resend after recovering.
     last_submitted_input: Option<String>,
+    // Prompt restored after a turn error, withdrawn if the server later resumes
+    // that turn (e.g. after a reload) so it does not linger in the input line.
+    restored_failed_input: Option<String>,
     // Store reload info to pass to agent after reconnection (remote mode)
     reload_info: Vec<String>,
     // Debug trace for scripted testing
@@ -2505,26 +2518,6 @@ impl App {
             token_label,
             detail,
         ));
-    }
-
-    fn kv_cache_checked_prefix_unchanged(request: &PendingKvCacheRequest) -> bool {
-        let Some((previous, current)) = request
-            .baseline
-            .as_ref()
-            .and_then(|baseline| baseline.signature.as_ref())
-            .zip(request.signature.as_ref())
-        else {
-            return false;
-        };
-        previous.message_count > 0
-            && previous.system_static_hash != 0
-            && previous.tools_hash != 0
-            && previous.message_hashes.len() == previous.message_count
-            && current.message_hashes.len() == current.message_count
-            && current.system_static_hash == previous.system_static_hash
-            && current.tools_hash == previous.tools_hash
-            && current.tool_count == previous.tool_count
-            && Self::kv_cache_signatures_prefix_match(current, previous)
     }
 
     /// Specific, human-readable cause: what changed (from -> to) and the

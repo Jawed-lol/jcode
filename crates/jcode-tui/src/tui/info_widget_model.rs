@@ -47,14 +47,12 @@ pub(super) fn render_model_info(data: &InfoWidgetData, inner: Rect) -> Vec<Line<
         .collect()
 }
 
-const TPS_ICON: &str = "⏱";
-
 /// Only move a fact when another nonempty fact remains, never a startup spacer.
 /// The overview still uses the complete, unchanged runtime row list.
 fn runtime_frame_rows(data: &InfoWidgetData) -> (Vec<RuntimeRow>, Option<RuntimeRow>) {
     let mut rows = runtime_rows(data);
     if rows.iter().filter(|row| !row.text.is_empty()).count() > 1 {
-        let index = [TPS_ICON, "⚡", "☁"]
+        let index = ["⚡", "☁"]
             .iter()
             .find_map(|icon| rows.iter().position(|row| row.icon == *icon));
         if let Some(index) = index {
@@ -120,18 +118,6 @@ fn runtime_rows(data: &InfoWidgetData) -> Vec<RuntimeRow> {
             icon_color: accent,
             text: format!("via {upstream}"),
             text_color: warning_color(),
-        });
-    }
-
-    if let Some(tps) = data.tokens_per_second
-        && tps.is_finite()
-        && tps > 0.1
-    {
-        rows.push(RuntimeRow {
-            icon: TPS_ICON,
-            icon_color: accent,
-            text: format!("{tps:.0} tok/s"),
-            text_color: muted,
         });
     }
 
@@ -217,7 +203,7 @@ mod tests {
         }
         assert!(out.contains("fast tier"), "{out}");
         assert!(!out.contains("websocket"), "{out}");
-        assert!(out.contains("62 tok/s"), "{out}");
+        assert!(!out.contains("tok/s"), "{out}");
     }
 
     #[test]
@@ -268,8 +254,7 @@ mod tests {
     fn footer_moves_facts_once_and_preserves_overview() {
         for (upstream, tps, expected) in [
             (Some("fireworks"), None, "fast tier"),
-            (Some("fireworks"), Some(61.7), "62 tok/s"),
-            (None, Some(61.7), "62 tok/s"),
+            (Some("fireworks"), Some(61.7), "fast tier"),
         ] {
             let mut d = data();
             d.upstream_provider = upstream.map(str::to_string);
@@ -289,11 +274,10 @@ mod tests {
 
     #[test]
     fn single_facts_keep_body_without_placeholder_footer() {
-        for icon in ["⚡", "☁", TPS_ICON] {
+        for icon in ["⚡", "☁"] {
             let mut d = data();
             d.service_tier = (icon == "⚡").then(|| "priority".into());
             d.upstream_provider = (icon == "☁").then(|| "fireworks".into());
-            d.tokens_per_second = (icon == TPS_ICON).then_some(61.7);
             let (rows, footer) = runtime_frame_rows(&d);
             assert_eq!(rows.len(), 1);
             assert_eq!(rows[0].icon, icon);

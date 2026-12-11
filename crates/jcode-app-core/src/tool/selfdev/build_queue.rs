@@ -71,7 +71,7 @@ impl SelfDevTool {
         command: SelfDevBuildCommand,
         output_path: PathBuf,
     ) -> Result<TaskResult> {
-        let mut cmd = tokio::process::Command::new(&command.program);
+        let mut cmd = jcode_env::tokio_command(&command.program);
         cmd.args(&command.args)
             .current_dir(&repo_dir)
             .env(
@@ -328,6 +328,13 @@ impl SelfDevTool {
                                 &source_after_build,
                                 request.public_build_notes().as_deref(),
                             );
+                            if let Ok(mut file) = tokio::fs::OpenOptions::new()
+                                .append(true)
+                                .open(&output_path)
+                                .await
+                            {
+                                Self::append_output_line(&mut file, format!("Checking pushed master {} for a Linux + macOS snapshot (local edits excluded). See selfdev status for publication progress.", source_after_build.full_hash)).await;
+                            }
                         }
                         result
                     }
@@ -710,7 +717,15 @@ impl SelfDevTool {
         // to the background task status otherwise.
         let build_request = request_id
             .as_deref()
-            .and_then(|id| BuildRequest::load(id).ok().flatten());
+            .and_then(|id| match BuildRequest::load(id) {
+                Ok(request) => request,
+                Err(error) => {
+                    crate::logging::warn(&format!(
+                        "Could not load selfdev build request {id}: {error}"
+                    ));
+                    None
+                }
+            });
         let task_status = wait_result
             .as_ref()
             .map(|result| result.task.status.clone());

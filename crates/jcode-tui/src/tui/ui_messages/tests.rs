@@ -413,10 +413,13 @@ fn successful_reload_notice_hides_internal_directive() {
             assert_eq!(lines.len(), 1);
             assert!(lines[0].width() <= width as usize);
             if width >= 80 {
-                assert_eq!(
-                    extract_line_text(&lines[0]).trim(),
+                let text = extract_line_text(&lines[0]);
+                let expected = if content.contains("Build: ") {
+                    "Reload complete. Resuming your task. Build old → new"
+                } else {
                     "Reload complete. Resuming your task."
-                );
+                };
+                assert_eq!(text.trim(), expected);
             }
         }
         assert_eq!(msg.content, content);
@@ -840,8 +843,8 @@ fn render_system_message_centered_mode_left_aligns_with_padding() {
 #[test]
 fn render_system_message_uses_width_stable_titles_on_kitty() {
     let _guard = system_glyph_env_lock();
-    let prev_term_program = std::env::var("TERM_PROGRAM").ok();
-    let prev_term = std::env::var("TERM").ok();
+    let prev_term_program = jcode_env::var("TERM_PROGRAM").ok();
+    let prev_term = jcode_env::var("TERM").ok();
     crate::env::set_var("TERM_PROGRAM", "kitty");
     crate::env::set_var("TERM", "xterm-kitty");
 
@@ -3550,118 +3553,7 @@ fn tool_failure_reason_handles_exit_codes_fallback_and_unicode_widths() {
     }
 }
 
-#[test]
-fn render_tool_message_hides_bash_output() {
-    let msg = DisplayMessage {
-        role: "tool".to_string(),
-        content: "<class 'zip'>\n[('p', 'b'), ('a', 'a'), ('l', 'l'), ('e', 'e')]".to_string(),
-        tool_calls: Vec::new(),
-        duration_secs: None,
-        title: None,
-        tool_data: Some(crate::message::ToolCall {
-            id: "call_bash_output".to_string(),
-            name: "bash".to_string(),
-            input: serde_json::json!({
-                "command": "python3 -c \"s='pale'; t='bale'; print(type(zip(s,t))); print(list(zip(s,t)))\""
-            }),
-            intent: None,
-            thought_signature: None,
-        }),
-    };
-
-    let lines = render_tool_message(&msg, 120, crate::config::DiffDisplayMode::Off);
-    let rendered = lines.iter().map(extract_line_text).collect::<Vec<_>>();
-
-    assert!(!rendered.iter().any(|line| line.contains("<class 'zip'>")));
-    assert!(!rendered.iter().any(|line| line.contains("[('p', 'b')")));
-}
-
-#[test]
-fn render_tool_message_shows_bash_output_when_enabled() {
-    crate::tui::ui::tools_ui::tests_show_bash_output_override::set(true);
-    let msg = DisplayMessage {
-        role: "tool".to_string(),
-        content: "one\ntwo\nthree\nfour".to_string(),
-        tool_calls: Vec::new(),
-        duration_secs: None,
-        title: None,
-        tool_data: Some(crate::message::ToolCall {
-            id: "call_bash_output_enabled".to_string(),
-            name: "bash".to_string(),
-            input: serde_json::json!({"command": "printf output"}),
-            intent: Some("Print output".to_string()),
-            thought_signature: None,
-        }),
-    };
-
-    let rendered = render_tool_message(&msg, 120, crate::config::DiffDisplayMode::Off)
-        .iter()
-        .map(extract_line_text)
-        .collect::<Vec<_>>();
-
-    assert_eq!(rendered.len(), 4);
-    assert!(!rendered.iter().any(|line| line.trim() == "one"));
-    assert!(rendered.iter().any(|line| line.trim() == "two"));
-    assert!(rendered.iter().any(|line| line.trim() == "four"));
-    crate::tui::ui::tools_ui::tests_show_bash_output_override::set(false);
-}
-
 include!("gmail_drafts_tests.rs");
-
-#[test]
-fn render_batch_tool_message_shows_flat_and_nested_subcall_intents() {
-    crate::tui::ui::tools_ui::tests_tool_call_details_override::set(true);
-    let msg = DisplayMessage {
-        role: "tool".to_string(),
-        content: "--- [1] read ---\nflat output\n\n--- [2] read ---\nnested output\n\nCompleted: 2 succeeded, 0 failed".to_string(),
-        tool_calls: Vec::new(),
-        duration_secs: None,
-        title: None,
-        tool_data: Some(crate::message::ToolCall {
-            id: "call_batch_intents".to_string(),
-            name: "batch".to_string(),
-            input: serde_json::json!({
-                "tool_calls": [
-                    {
-                        "tool": "read",
-                        "intent": "Inspect flat batch input",
-                        "file_path": "src/flat.rs"
-                    },
-                    {
-                        "tool": "read",
-                        "parameters": {
-                            "intent": "Inspect nested batch input",
-                            "file_path": "src/nested.rs"
-                        }
-                    }
-                ]
-            }),
-            intent: None,
-            thought_signature: None,
-        }),
-    };
-
-    let plain = render_tool_message(&msg, 120, crate::config::DiffDisplayMode::Off)
-        .iter()
-        .map(extract_line_text)
-        .collect::<Vec<_>>()
-        .join("\n");
-
-    assert!(
-        plain.contains("read · Inspect flat batch input ·"),
-        "{plain}"
-    );
-    assert!(
-        plain.contains("read · Inspect nested batch input ·"),
-        "{plain}"
-    );
-    assert!(plain.contains("flat.rs"), "{plain}");
-    assert!(plain.contains("nested.rs"), "{plain}");
-    crate::tui::ui::tools_ui::tests_tool_call_details_override::set(false);
-}
-
-#[path = "discovery_tests.rs"]
-mod discovery_cards;
 
 #[path = "tool_render_tests.rs"]
 mod tool_render;
@@ -3671,3 +3563,36 @@ mod provider_card_tests;
 
 #[path = "tests_additional_tests.rs"]
 mod additional_pinned_dependency_label_uses_available_width_and_palette;
+
+#[path = "tests_tool_output_visibility.rs"]
+mod tool_output_visibility;
+
+#[test]
+fn single_line_notice_colors_token_cost_by_severity() {
+    let msg = DisplayMessage::system("573 new MCP tools available via mcp (agentcard) · ~3.2k tok")
+        .with_title("Context notification");
+    let lines = render_system_message(&msg, 120, crate::config::DiffDisplayMode::Off);
+    let token_span = lines[0]
+        .spans
+        .iter()
+        .find(|span| span.content.as_ref() == "~3.2k tok")
+        .expect("token span");
+    assert_eq!(token_span.style.fg, Some(token_cost_color(3_200)));
+    assert_ne!(token_cost_color(3_200), token_cost_color(100));
+}
+
+#[test]
+fn late_mcp_announcement_renders_as_grouped_card() {
+    let msg = DisplayMessage::system(
+        "<system-reminder>\nNew MCP tools are available. Not in your tool list: mcp action=search (query: name) for the schema, then mcp action=call.\n- mcp__agentcard__add_funds\n- mcp__agentcard__buy\n... and 565 more; use mcp action=search to find them.\n</system-reminder>",
+    );
+    let lines = render_system_message(&msg, 80, crate::config::DiffDisplayMode::Off);
+    let text: Vec<String> = lines.iter().map(extract_line_text).collect();
+    assert_eq!(lines.len(), 2, "got: {text:?}");
+    assert!(text[0].contains("567 new MCP tools"), "got: {text:?}");
+    assert!(
+        text[1].contains("agentcard add_funds, buy +565 more"),
+        "got: {text:?}"
+    );
+    assert!(!text.join("\n").contains("system-reminder"));
+}
