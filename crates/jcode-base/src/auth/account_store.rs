@@ -101,7 +101,10 @@ fn open_store_lock(home: &Path, path: &Path) -> Result<std::fs::File> {
         metadata.uid() == jcode_sys::geteuid() && metadata.mode() & 0o022 == 0,
         "Unsafe account store directory ownership or permissions"
     );
-    let name = std::ffi::CString::new(path.file_name().unwrap().as_bytes())?;
+    let Some(name) = path.file_name() else {
+        anyhow::bail!("account store path has no file name: {}", path.display());
+    };
+    let name = std::ffi::CString::new(name.as_bytes())?;
     // Open relative to a pinned directory and never follow the sidecar symlink.
     let file = jcode_sys::openat(
         &directory,

@@ -242,7 +242,12 @@ pub(super) fn handle_cloud_command(app: &mut App, trimmed: &str, session_id: &st
         return true;
     }
     if command == CloudCommand::Where && app.pending_cloud_handoff.is_some() {
-        let pending = app.pending_cloud_handoff.as_ref().unwrap();
+        let Some(pending) = app.pending_cloud_handoff.as_ref() else {
+            app.push_display_message(DisplayMessage::system(
+                "No pending cloud handoff.".to_string(),
+            ));
+            return true;
+        };
         app.push_display_message(DisplayMessage::system(format!(
             "Pending handoff: {} (session {}). Starts as soon as the host is ready. Use /cloud cancel to cancel.",
             pending.trimmed, pending.session_id

@@ -295,9 +295,15 @@ impl McpManager {
         };
 
         if !leader {
-            let receiver = waiter
-                .as_mut()
-                .expect("owned MCP connection waiter must have a receiver");
+            let Some(receiver) = waiter.as_mut() else {
+                // We registered as a waiter, so a receiver must exist; if the
+                // slot vanished between the check and here, another task took
+                // over the connection and will report its outcome.
+                return Err(anyhow::anyhow!(
+                    "MCP server '{}' connection did not finish",
+                    name
+                ));
+            };
             receiver.changed().await.with_context(|| {
                 format!("MCP server '{}' connection attempt was cancelled", name)
             })?;
@@ -308,7 +314,12 @@ impl McpManager {
                 .map_err(anyhow::Error::msg);
         }
 
-        let sender = sender.expect("owned MCP connection leader must have a sender");
+        let Some(sender) = sender else {
+            // We registered as the leader, so a sender must exist. If it is gone
+            // another task already owns the connection slot, so do not
+            // double-connect.
+            return Ok(());
+        };
         let mut attempt_guard =
             OwnedConnectionAttemptGuard::new(Arc::clone(&self.connecting), name, sender.clone());
         let connection =
