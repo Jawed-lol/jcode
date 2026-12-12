@@ -64,7 +64,9 @@ mod tests {
 
     #[test]
     fn bar_cells_stay_within_the_requested_width() {
-        for percent in [0.0, 1.0, 12.5, 33.0, 49.6, 50.0, 66.7, 99.9, 100.0, 250.0, -10.0] {
+        for percent in [
+            0.0, 1.0, 12.5, 33.0, 49.6, 50.0, 66.7, 99.9, 100.0, 250.0, -10.0,
+        ] {
             for width in [1, 2, 4, 12, 18, 20] {
                 let rendered = bar(percent, width);
                 assert_eq!(

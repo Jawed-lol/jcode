@@ -452,10 +452,7 @@ impl PermissionsApp {
                         format!(" {} ", key),
                         Style::default().fg(user_bg()).bg(accent_color()),
                     ),
-                    Span::styled(
-                        format!(" {} ", desc),
-                        Style::default().fg(dim_color()),
-                    ),
+                    Span::styled(format!(" {} ", desc), Style::default().fg(dim_color())),
                 ];
                 if i < help_items.len() - 1 {
                     s.push(Span::raw("  "));

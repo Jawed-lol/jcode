@@ -291,7 +291,10 @@ impl AccountPicker {
             }
         }
 
-        let mut spans = vec![Span::styled("Providers ", Style::default().fg(muted_dark()))];
+        let mut spans = vec![Span::styled(
+            "Providers ",
+            Style::default().fg(muted_dark()),
+        )];
         let mut first = true;
         for provider_id in seen {
             let Some((label, accounts, actions)) = stats.get(&provider_id) else {
@@ -528,10 +531,7 @@ impl AccountPicker {
             )
         };
         let block = Block::default()
-            .title(Span::styled(
-                title,
-                Style::default().fg(ai_text()).bold(),
-            ))
+            .title(Span::styled(title, Style::default().fg(ai_text()).bold()))
             .borders(Borders::ALL)
             .border_type(BorderType::Rounded)
             .style(Style::default().bg(panel_bg()))
@@ -581,15 +581,9 @@ impl AccountPicker {
                 let meta_width = list_inner.width.saturating_sub(16) as usize;
                 let meta = truncate_with_ellipsis(&item.subtitle, meta_width);
                 lines.push(Line::from(vec![
-                    Span::styled(
-                        if selected { "> " } else { "  " },
-                        row_style.fg(ai_text()),
-                    ),
+                    Span::styled(if selected { "> " } else { "  " }, row_style.fg(ai_text())),
                     Span::styled(format!("{} ", icon), row_style.fg(icon_color).bold()),
-                    Span::styled(
-                        truncate_with_ellipsis(&title, 22),
-                        row_style.fg(ai_text()),
-                    ),
+                    Span::styled(truncate_with_ellipsis(&title, 22), row_style.fg(ai_text())),
                     Span::styled(" - ", row_style.fg(muted_dark())),
                     Span::styled(meta, row_style.fg(muted())),
                 ]));
@@ -605,10 +599,7 @@ impl AccountPicker {
             .map(|item| format!(" {} ", item.provider_label))
             .unwrap_or_else(|| " Details ".to_string());
         let block = Block::default()
-            .title(Span::styled(
-                title,
-                Style::default().fg(ai_text()).bold(),
-            ))
+            .title(Span::styled(title, Style::default().fg(ai_text()).bold()))
             .borders(Borders::ALL)
             .border_type(BorderType::Rounded)
             .style(Style::default().bg(panel_bg()))
@@ -722,10 +713,7 @@ impl AccountPicker {
                         compact_item_title(account),
                         Style::default().fg(ai_text()).bold(),
                     ),
-                    Span::styled(
-                        note.to_string(),
-                        Style::default().fg(ai_text()),
-                    ),
+                    Span::styled(note.to_string(), Style::default().fg(ai_text())),
                 ]));
                 lines.push(Line::from(vec![Span::styled(
                     format!(
@@ -777,10 +765,7 @@ impl AccountPicker {
             for related in secondary_items {
                 lines.push(Line::from(vec![
                     Span::styled("- ", Style::default().fg(muted_dark())),
-                    Span::styled(
-                        compact_item_title(related),
-                        Style::default().fg(ai_text()),
-                    ),
+                    Span::styled(compact_item_title(related), Style::default().fg(ai_text())),
                 ]));
             }
         }
@@ -799,19 +784,11 @@ impl AccountPicker {
             let mut spans = vec![
                 metric_span("ready", summary.ready_count, success_color()),
                 Span::raw("  "),
-                metric_span(
-                    "attention",
-                    summary.attention_count,
-                    warning_color(),
-                ),
+                metric_span("attention", summary.attention_count, warning_color()),
                 Span::raw("  "),
                 metric_span("setup", summary.setup_count, dim_color()),
                 Span::raw("  "),
-                metric_span(
-                    "providers",
-                    summary.provider_count,
-                    info_color(),
-                ),
+                metric_span("providers", summary.provider_count, info_color()),
             ];
             if summary.named_account_count > 0 {
                 spans.push(Span::raw("  "));

@@ -1023,10 +1023,8 @@ pub fn render_swarm_strip_vertical(
             }
         });
         let lead_w = disp_w(&row_lead);
-        let mut spans: Vec<Span<'static>> = vec![Span::styled(
-            row_lead,
-            Style::default().fg(accent_color()),
-        )];
+        let mut spans: Vec<Span<'static>> =
+            vec![Span::styled(row_lead, Style::default().fg(accent_color()))];
 
         // Right tail only on the first row; degrade by dropping hint first.
         let (row_tail_w, show_hint) = if first {
@@ -1559,11 +1557,7 @@ fn dock_row(
         .saturating_sub(2 + disp_w(&glyph) + disp_w(&label) + right_w)
         .max(1);
 
-    let mut label_style = Style::default().fg(if selected {
-        ai_text()
-    } else {
-        border_color()
-    });
+    let mut label_style = Style::default().fg(if selected { ai_text() } else { border_color() });
     if selected && focused {
         label_style = label_style.add_modifier(Modifier::BOLD);
     }

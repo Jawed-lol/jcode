@@ -463,10 +463,7 @@ mod tests {
         let action_description = schema["properties"]["action"]["description"]
             .as_str()
             .expect("action description");
-        assert!(
-            action_description.contains("load"),
-            "{action_description}"
-        );
+        assert!(action_description.contains("load"), "{action_description}");
     }
 
     #[test]

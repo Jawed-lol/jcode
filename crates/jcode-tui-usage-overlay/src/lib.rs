@@ -493,29 +493,13 @@ impl UsageOverlay {
                 ),
             ]),
             Line::from(vec![
-                metric_span(
-                    "providers",
-                    self.summary.provider_count,
-                    success_color(),
-                ),
+                metric_span("providers", self.summary.provider_count, success_color()),
                 Span::raw("  "),
-                metric_span(
-                    "watch",
-                    self.summary.warning_count,
-                    warning_color(),
-                ),
+                metric_span("watch", self.summary.warning_count, warning_color()),
                 Span::raw("  "),
-                metric_span(
-                    "high",
-                    self.summary.critical_count,
-                    warning_color(),
-                ),
+                metric_span("high", self.summary.critical_count, warning_color()),
                 Span::raw("  "),
-                metric_span(
-                    "errors",
-                    self.summary.error_count,
-                    error_color(),
-                ),
+                metric_span("errors", self.summary.error_count, error_color()),
                 if self.summary.session_visible {
                     Span::styled("  · session included", Style::default().fg(muted_dark()))
                 } else {

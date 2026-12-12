@@ -109,7 +109,8 @@ fn available_skills_section_tells_the_model_to_load_matches_itself() {
     assert!(section.contains("action=\"load\""), "{section}");
     // ...and must not require the user to name or approve the skill.
     assert!(
-        section.contains("without asking permission") || section.contains("without the user having to name"),
+        section.contains("without asking permission")
+            || section.contains("without the user having to name"),
         "{section}"
     );
     // Both prompt builders surface the identical section.
