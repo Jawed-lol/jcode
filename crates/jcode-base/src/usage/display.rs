@@ -173,12 +173,11 @@ pub fn format_reset_time(timestamp: &str) -> String {
     }
 }
 
+/// The usage bar and right-aligned percentage shared by every
+/// plain-text usage surface.
+///
+/// Delegates to `jcode_usage_types::bars` so this copy cannot drift from the
+/// overlay's.
 pub fn format_usage_bar(percent: f32, width: usize) -> String {
-    let filled = ((percent / 100.0) * width as f32).round() as usize;
-    let filled = filled.min(width);
-    let empty = width.saturating_sub(filled);
-    let bar: String = "█".repeat(filled) + &"░".repeat(empty);
-    // Right-align the number so the `%` (and any "· resets" suffix) lines up
-    // across rows with different percentages.
-    format!("{} {:>3.0}%", bar, percent)
+    jcode_usage_types::bars::bar_with_percent(percent, width)
 }
