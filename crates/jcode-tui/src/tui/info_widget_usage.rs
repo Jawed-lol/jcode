@@ -1,4 +1,5 @@
 use super::frame::{self, Framed};
+use super::text::clip;
 use super::{InfoWidgetData, UsageInfo, UsageProvider};
 use jcode_tui_style::theme::{border_color, dim_color, error_color, success_color, warning_color};
 use ratatui::prelude::*;
@@ -161,24 +162,28 @@ fn usage_limit_reached_line() -> Line<'static> {
     ))
 }
 
-fn usage_unavailable_line() -> Line<'static> {
-    Line::from(Span::styled(
-        "Usage unavailable (refresh pending or failed)",
-        Style::default().fg(warning_color()),
-    ))
-}
-
 pub(super) fn render_usage_compact(
     info: &UsageInfo,
     width: u16,
     usage_display_used: bool,
 ) -> Vec<Line<'static>> {
+    // AGENTS.md: "UI chrome must not wrap: startup headers, account rows,
+    // status labels, and other compact UI rows should fit their available
+    // terminal-cell width or truncate with an ellipsis." The info margin is
+    // narrow, so every fixed-word row here is clipped to `width` cells.
+    let clip_to = |text: String| clip(&text, usize::from(width));
     if info.limit_reached {
-        return vec![usage_limit_reached_line()];
+        return vec![Line::from(Span::styled(
+            clip_to("Usage limit reached".to_string()),
+            Style::default().fg(warning_color()).bold(),
+        ))];
     }
     if !info.available {
         return if matches!(info.provider, UsageProvider::Anthropic) {
-            vec![usage_unavailable_line()]
+            vec![Line::from(Span::styled(
+                clip_to("Usage unavailable (refresh pending or failed)".to_string()),
+                Style::default().fg(warning_color()),
+            ))]
         } else {
             Vec::new()
         };
@@ -186,11 +191,11 @@ pub(super) fn render_usage_compact(
 
     if matches!(info.provider, UsageProvider::CostBased) {
         return vec![Line::from(vec![Span::styled(
-            format!(
+            clip_to(format!(
                 "{} in + {} out",
                 format_tokens(info.input_tokens),
                 format_tokens(info.output_tokens)
-            ),
+            )),
             Style::default().fg(dim_color()),
         )])];
     }
@@ -220,7 +225,7 @@ pub(super) fn render_usage_compact(
             }
         }
         lines.push(Line::from(vec![Span::styled(
-            header,
+            clip_to(header),
             Style::default()
                 .fg(dim_color())
                 .add_modifier(ratatui::style::Modifier::DIM),
@@ -416,6 +421,14 @@ impl LimitBar<'_> {
         let bar_width = usize::from(width)
             .saturating_sub(label_width + suffix_width)
             .min(12);
+        if suffix_width > usize::from(width) {
+            // Too narrow even for the percentage wording: say it with the
+            // percentage alone instead of letting the row wrap.
+            return Line::from(Span::styled(
+                clip(&format!("{display_pct}%"), usize::from(width)),
+                Style::default().fg(color),
+            ));
+        }
         bar_line(
             label,
             label_width,
@@ -700,6 +713,122 @@ mod tests {
         assert!(rows[0].contains("Anthropic limits"), "{rows:?}");
         assert!(rows[3].contains("j***5@gmail.com"), "{rows:?}");
         assert!(rows[3].ends_with("j***5@gmail.com ┘"), "{rows:?}");
+    }
+
+    /// Widths chosen to cover: the smallest that still shows a bar (4), a
+    /// cramped bar, and the real widget widths seen in the live layout
+    /// (27 inner, 29 bordered). Narrow rows are where chrome wrapping hides.
+    const USAGE_CHROME_WIDTHS: [u16; 8] = [1, 4, 8, 12, 18, 24, 27, 29];
+
+    /// Render the framed usage widget at `width` and return the buffer rows.
+    /// Rendering through a terminal is the only honest check: `Framed::apply`
+    /// fits border text to the widget, so the pre-fit lines in `all_lines`
+    /// say nothing about what a user sees.
+    fn usage_widget_rows(info: &UsageInfo, display_used: bool, width: u16) -> Vec<String> {
+        let data = InfoWidgetData {
+            usage_info: Some(info.clone()),
+            usage_display_used: display_used,
+            ..Default::default()
+        };
+        let framed = render_usage_widget(&data, Rect::new(0, 0, width, 2));
+        let backend = ratatui::backend::TestBackend::new(width, 4);
+        let mut terminal = ratatui::Terminal::new(backend).unwrap();
+        terminal
+            .draw(|f| {
+                let block = framed.apply(ratatui::widgets::Block::bordered(), width);
+                f.render_widget(block, Rect::new(0, 0, width, 4));
+            })
+            .unwrap();
+        let buffer = terminal.backend().buffer();
+        (0..4)
+            .map(|y| (0..width).map(|x| buffer[(x, y)].symbol()).collect())
+            .collect()
+    }
+
+    /// AGENTS.md: "Preserve one logical row per visual row, including at
+    /// narrow widths." Every usage chrome row — widget border/body and the
+    /// compact rows — must fit its rect, and must stay a single visual row
+    /// rather than wrapping. This is the mechanical form of the rule for the
+    /// usage surface, which is where the shared limit-bar renderer lives.
+    #[test]
+    fn usage_chrome_never_wraps_at_any_supported_width() {
+        let infos = [
+            // Plain Anthropic limits with a reset countdown.
+            UsageInfo {
+                provider: UsageProvider::Anthropic,
+                available: true,
+                primary_limit_label: Some("5-hour".to_string()),
+                secondary_limit_label: Some("Weekly".to_string()),
+                five_hour: 0.38,
+                seven_day: 0.11,
+                five_hour_resets_at: Some("2027-01-01T00:00:00Z".to_string()),
+                account_hint: Some("j***5@gmail.com".to_string()),
+                ..Default::default()
+            },
+            // OpenAI, with a third (spark) window and an account hint.
+            UsageInfo {
+                provider: UsageProvider::OpenAI,
+                available: true,
+                primary_limit_label: Some("7-day".to_string()),
+                five_hour: 0.62,
+                spark: Some(0.9),
+                account_hint: Some("o***5@example.com".to_string()),
+                ..Default::default()
+            },
+            // Exhausted: keeps the reset wording and must not gain a row.
+            UsageInfo {
+                provider: UsageProvider::Anthropic,
+                available: true,
+                limit_reached: true,
+                primary_limit_label: Some("5-hour".to_string()),
+                five_hour: 1.0,
+                five_hour_resets_at: Some("2027-01-01T00:00:00Z".to_string()),
+                account_hint: Some("j***5@gmail.com".to_string()),
+                ..Default::default()
+            },
+            // Token-count providers: no bar, but the row still must not wrap.
+            UsageInfo {
+                provider: UsageProvider::Copilot,
+                available: true,
+                input_tokens: 30_500,
+                output_tokens: 12_250,
+                ..Default::default()
+            },
+        ];
+
+        for info in &infos {
+            for width in USAGE_CHROME_WIDTHS {
+                for display_used in [false, true] {
+                    for row in usage_widget_rows(info, display_used, width) {
+                        assert_eq!(
+                            UnicodeWidthStr::width(row.as_str()),
+                            usize::from(width),
+                            "widget row for {:?} at width {width} used={display_used}: {row:?}",
+                            info.provider,
+                        );
+                    }
+
+                    let compact = render_usage_compact(info, width, display_used);
+                    for line in &compact {
+                        let text = line_text(line);
+                        assert!(
+                            UnicodeWidthStr::width(text.as_str()) <= usize::from(width),
+                            "compact row exceeds {width} cells with {:?} used={display_used}: {text:?}",
+                            info.provider,
+                        );
+                        // One logical row must remain one visual row.
+                        let wrapped =
+                            jcode_tui_markdown::wrap_line(line.clone(), usize::from(width));
+                        assert_eq!(
+                            wrapped.len(),
+                            1,
+                            "compact row wrapped at width={width} with {:?} used={display_used}: {text:?}",
+                            info.provider,
+                        );
+                    }
+                }
+            }
+        }
     }
 }
 
