@@ -3,11 +3,11 @@ use super::{
     rgb,
 };
 use crate::tui::TuiState;
-use jcode_tui_style::theme::{
-    border_color, error_color, info_color, selection_bg_color, success_color,
-    system_message_color, user_bg, warning_color,
-};
 use crate::tui::info_widget::WidgetPlacement;
+use jcode_tui_style::theme::{
+    border_color, error_color, info_color, selection_bg_color, success_color, system_message_color,
+    user_bg, warning_color,
+};
 use ratatui::{
     prelude::*,
     widgets::{Block, Borders, Paragraph},

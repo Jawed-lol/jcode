@@ -13,15 +13,15 @@ mod presence;
 use super::color_support::rgb;
 use crate::session::{CrashedSessionsInfo, Session};
 use crate::tui::DisplayMessage;
-use jcode_tui_style::theme::{
-    accent_color, ai_text, asap_color, border_color, dim_color, error_color, info_color,
-    selection_bg_color, success_color, system_message_color, user_bg, warning_color,
-};
 #[cfg(test)]
 use crate::tui::markdown;
 use anyhow::Result;
 use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers, MouseEventKind};
 use jcode_session_types::SessionStatus;
+use jcode_tui_style::theme::{
+    accent_color, ai_text, asap_color, border_color, dim_color, error_color, info_color,
+    selection_bg_color, success_color, system_message_color, user_bg, warning_color,
+};
 use ratatui::{
     Frame,
     layout::{Alignment, Constraint, Direction, Layout, Margin, Rect},
@@ -1694,9 +1694,7 @@ impl SessionPicker {
                     Span::styled("⏳ ", Style::default().fg(warning_color())),
                     Span::styled(
                         message.to_string(),
-                        Style::default()
-                            .fg(ai_text())
-                            .add_modifier(Modifier::BOLD),
+                        Style::default().fg(ai_text()).add_modifier(Modifier::BOLD),
                     ),
                 ]),
                 Line::from(""),
@@ -2313,9 +2311,7 @@ impl SessionPicker {
                 Span::styled(" 🔍 ", Style::default().fg(accent_color())),
                 Span::styled(
                     &self.search_query,
-                    Style::default()
-                        .fg(ai_text())
-                        .add_modifier(Modifier::BOLD),
+                    Style::default().fg(ai_text()).add_modifier(Modifier::BOLD),
                 ),
                 Span::styled(cursor_char, Style::default().fg(accent_color())),
                 if self.search_active {
@@ -2324,8 +2320,7 @@ impl SessionPicker {
                     Span::styled("  / to edit", Style::default().fg(dim_color()))
                 },
             ]);
-            let search_widget =
-                Paragraph::new(search_line).style(Style::default().bg(user_bg()));
+            let search_widget = Paragraph::new(search_line).style(Style::default().bg(user_bg()));
             frame.render_widget(search_widget, search_area);
         }
 
@@ -2371,9 +2366,7 @@ impl SessionPicker {
                     "Take over live Claude session {}?",
                     jcode_core::util::truncate_str(session_id, 12)
                 ),
-                Style::default()
-                    .fg(ai_text())
-                    .add_modifier(Modifier::BOLD),
+                Style::default().fg(ai_text()).add_modifier(Modifier::BOLD),
             )),
             Line::from(""),
             Line::from(Span::styled(

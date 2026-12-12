@@ -80,10 +80,7 @@ pub(super) fn render_cloud_directories(data: &InfoWidgetData, inner: Rect) -> Fr
             let counts = format!("{agents}/{busy}");
             fit(&counts, width)
         };
-        Line::from(Span::styled(
-            text,
-            Style::default().fg(dim_color()),
-        ))
+        Line::from(Span::styled(text, Style::default().fg(dim_color())))
     };
     card.lines.push(if path_width > 0 {
         table_row("Directory", "Agents", "Busy")

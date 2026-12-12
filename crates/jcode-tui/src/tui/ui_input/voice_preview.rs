@@ -104,10 +104,7 @@ pub(super) fn voice_waveform_line(
             text.push_str(&preview.hint);
         }
         let text = truncate_cells(&text, width);
-        spans.push(Span::styled(
-            text,
-            Style::default().fg(info_color()).bold(),
-        ));
+        spans.push(Span::styled(text, Style::default().fg(info_color()).bold()));
         return Line::from(spans);
     }
     let label = format!(

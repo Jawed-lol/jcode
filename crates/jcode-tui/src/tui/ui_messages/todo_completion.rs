@@ -340,9 +340,11 @@ mod tests {
             if width >= 20 {
                 assert_eq!(lines[0].to_string(), "✓ Todo completion  ●");
                 assert!(
-                    lines[0].spans.iter().any(
-                        |span| span.content == "●" && span.style.fg == Some(todo_failure_color())
-                    )
+                    lines[0]
+                        .spans
+                        .iter()
+                        .any(|span| span.content == "●"
+                            && span.style.fg == Some(todo_failure_color()))
                 );
             }
             assert!(

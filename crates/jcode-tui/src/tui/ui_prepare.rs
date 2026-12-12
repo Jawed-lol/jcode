@@ -405,10 +405,7 @@ fn prepare_active_batch_progress(
             lines.push(Line::from(""));
         }
         let mut header = vec![
-            Span::styled(
-                format!("  {spinner} "),
-                Style::default().fg(asap_color()),
-            ),
+            Span::styled(format!("  {spinner} "), Style::default().fg(asap_color())),
             Span::styled("codemode", Style::default().fg(tool_color())),
         ];
         if let Some(intent) = tool
@@ -739,9 +736,14 @@ fn prepare_messages_inner(app: &dyn TuiState, width: u16, height: u16) -> Prepar
                     vec![
                         Span::styled(
                             format!("{}{} ", pad, label),
-                            Style::default().fg(accent_color()).add_modifier(Modifier::BOLD),
+                            Style::default()
+                                .fg(accent_color())
+                                .add_modifier(Modifier::BOLD),
                         ),
-                        Span::styled(format!("(type {})", prompt), Style::default().fg(dim_color())),
+                        Span::styled(
+                            format!("(type {})", prompt),
+                            Style::default().fg(dim_color()),
+                        ),
                     ]
                 } else {
                     vec![

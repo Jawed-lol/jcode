@@ -395,17 +395,9 @@ impl LoginPicker {
                 ),
             ]),
             Line::from(vec![
-                metric_span(
-                    "configured",
-                    self.summary.ready_count,
-                    success_color(),
-                ),
+                metric_span("configured", self.summary.ready_count, success_color()),
                 Span::raw("  "),
-                metric_span(
-                    "attention",
-                    self.summary.attention_count,
-                    warning_color(),
-                ),
+                metric_span("attention", self.summary.attention_count, warning_color()),
                 Span::raw("  "),
                 metric_span("setup", self.summary.setup_count, dim_color()),
                 Span::raw("  "),
@@ -535,10 +527,7 @@ impl LoginPicker {
                     provider_style(item.provider.id),
                 ),
                 if item.provider.recommended {
-                    Span::styled(
-                        "  recommended",
-                        Style::default().fg(accent_color()),
-                    )
+                    Span::styled("  recommended", Style::default().fg(accent_color()))
                 } else {
                     Span::raw("")
                 },
@@ -742,11 +731,7 @@ fn claude_account_lines() -> Vec<Line<'static>> {
         lines.push(Line::from(vec![
             Span::styled(
                 if is_active { "● " } else { "○ " },
-                Style::default().fg(if is_active {
-                    success_color()
-                } else {
-                    muted()
-                }),
+                Style::default().fg(if is_active { success_color() } else { muted() }),
             ),
             Span::styled(account.label.clone(), Style::default().fg(Color::White)),
             Span::styled(
@@ -817,11 +802,7 @@ fn openai_account_lines() -> Vec<Line<'static>> {
         lines.push(Line::from(vec![
             Span::styled(
                 if is_active { "● " } else { "○ " },
-                Style::default().fg(if is_active {
-                    success_color()
-                } else {
-                    muted()
-                }),
+                Style::default().fg(if is_active { success_color() } else { muted() }),
             ),
             Span::styled(account.label.clone(), Style::default().fg(Color::White)),
             Span::styled(

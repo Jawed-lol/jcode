@@ -937,8 +937,7 @@ pub(super) fn draw_messages(
                         native_latex.cols,
                     ) && let Some(cell) = frame.buffer_mut().cell_mut((x, y))
                     {
-                        cell.set_symbol(&symbol)
-                            .set_fg(info_color());
+                        cell.set_symbol(&symbol).set_fg(info_color());
                     }
                 }
                 continue;

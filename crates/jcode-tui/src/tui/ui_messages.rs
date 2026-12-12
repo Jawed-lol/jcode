@@ -727,30 +727,12 @@ pub(crate) fn render_overnight_message(
 
     let centered = markdown::center_code_blocks();
     let (icon, border_color, status_color, text_color) = match card.status.as_str() {
-        "completed" => (
-            "✓",
-            success_color(),
-            success_color(),
-            success_color(),
-        ),
-        "failed" => (
-            "✗",
-            error_color(),
-            error_color(),
-            error_color(),
-        ),
-        "cancel requested" | "cancelling" => (
-            "◌",
-            warning_color(),
-            warning_color(),
-            warning_color(),
-        ),
-        _ => (
-            "◌",
-            accent_color(),
-            accent_color(),
-            accent_color(),
-        ),
+        "completed" => ("✓", success_color(), success_color(), success_color()),
+        "failed" => ("✗", error_color(), error_color(), error_color()),
+        "cancel requested" | "cancelling" => {
+            ("◌", warning_color(), warning_color(), warning_color())
+        }
+        _ => ("◌", accent_color(), accent_color(), accent_color()),
     };
     let border_style = Style::default().fg(border_color);
     let status_style = Style::default().fg(status_color).bold();
@@ -2420,9 +2402,7 @@ fn todo_card_item_spans(todo: &crate::todo::TodoItem, with_confidence: bool) -> 
     } else {
         match todo.status.as_str() {
             "completed" => ("✓", success_color()),
-            "in_progress" if todo.assigned_to.as_deref() == Some("@self") => {
-                ("●", warning_color())
-            }
+            "in_progress" if todo.assigned_to.as_deref() == Some("@self") => ("●", warning_color()),
             "in_progress" => ("●", asap_color()),
             "cancelled" => ("✗", error_color()),
             _ => ("○", dim_color()),
@@ -3148,20 +3128,14 @@ fn render_compact_swarm_background_completion(
         parsed.display_name.as_deref(),
     ));
     let (text, color) = if parsed.status.starts_with('✓') {
-        (
-            format!("✓ {label} · {}", parsed.duration),
-            success_color(),
-        )
+        (format!("✓ {label} · {}", parsed.duration), success_color())
     } else if parsed.status.starts_with('✗') {
         (
             format!("✗ {label} · failed after {}", parsed.duration),
             error_color(),
         )
     } else {
-        (
-            format!("● {label} · {}", parsed.duration),
-            warning_color(),
-        )
+        (format!("● {label} · {}", parsed.duration), warning_color())
     };
     render_compact_swarm_operation_line(&text, width, color)
 }
@@ -4011,10 +3985,7 @@ fn render_compact_plan_graph(title: &str, content: &str, width: u16) -> Option<V
     let mut lines = vec![Line::from(vec![
         Span::styled("🐝 ", Style::default().fg(warning_color())),
         Span::styled("Plan", Style::default().fg(accent_color()).bold()),
-        Span::styled(
-            format!(" · {version}"),
-            Style::default().fg(dim_color()),
-        ),
+        Span::styled(format!(" · {version}"), Style::default().fg(dim_color())),
     ])];
     let mut fill_rows = 0usize;
     for mut line in markdown::render_markdown_with_width(content.trim(), Some(body_width)) {

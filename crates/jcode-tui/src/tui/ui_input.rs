@@ -1202,7 +1202,6 @@ pub(crate) fn preview_overscroll_line_for_host(
     Line::from(spans).alignment(Alignment::Right)
 }
 
-
 /// Raw facts for the overscroll status line, before width fitting.
 struct OverscrollFacts {
     /// Remote machine this session runs on (cloud VM or SSH host).

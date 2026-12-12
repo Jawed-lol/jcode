@@ -8,12 +8,12 @@
 //! [`GalleryMember`] (label + body lines).
 
 use crate::protocol::SwarmMemberStatus;
-use jcode_tui_style::theme::{accent_color, ai_text, border_color, dim_color};
 use jcode_tui_core::keybind::alt_chord_lower;
 use jcode_tui_render::swarm_gallery::{
     GalleryMember, display_order, humanize_age, is_active_status, render_gallery,
     render_swarm_live_card, render_swarm_panel, status_accent, status_glyph,
 };
+use jcode_tui_style::theme::{accent_color, ai_text, border_color, dim_color};
 use ratatui::prelude::*;
 use std::collections::{HashMap, HashSet};
 
@@ -222,10 +222,7 @@ pub(crate) fn render_swarm_page_lines(
 
     let mut out = vec![Line::from(vec![
         Span::styled("🐝 ", Style::default().fg(accent_color())),
-        Span::styled(
-            "swarm",
-            Style::default().fg(ai_text()).bold(),
-        ),
+        Span::styled("swarm", Style::default().fg(ai_text()).bold()),
         Span::styled(
             format!(
                 " · {} agent{} · {active} active",
@@ -436,10 +433,7 @@ fn render_swarm_tree_row(
             Style::default().fg(accent_color()),
         ),
         Span::styled(prefix, Style::default().fg(border_color())),
-        Span::styled(
-            format!("{icon} "),
-            Style::default().fg(accent_color()),
-        ),
+        Span::styled(format!("{icon} "), Style::default().fg(accent_color())),
         Span::styled(
             format!("{} ", status_glyph(&member.status, spinner_frame)),
             Style::default().fg(status_accent(&member.status)),

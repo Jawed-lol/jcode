@@ -21,7 +21,10 @@ use unicode_width::UnicodeWidthStr;
 
 /// Widget name on the border: brighter than the border, still quiet.
 pub(crate) fn label(text: impl Into<String>) -> Span<'static> {
-    Span::styled(text.into(), Style::default().fg(system_message_color()).bold())
+    Span::styled(
+        text.into(),
+        Style::default().fg(system_message_color()).bold(),
+    )
 }
 
 /// Secondary border text.

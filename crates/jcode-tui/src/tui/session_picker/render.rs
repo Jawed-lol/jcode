@@ -768,10 +768,7 @@ impl SessionPicker {
                     .fg(system_message_color())
                     .add_modifier(Modifier::BOLD),
             ));
-            title_parts.push(Span::styled(
-                "sessions",
-                Style::default().fg(dim_color()),
-            ));
+            title_parts.push(Span::styled("sessions", Style::default().fg(dim_color())));
         }
 
         let filter_label = self.filter_mode.label().unwrap_or("all");

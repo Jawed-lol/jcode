@@ -303,7 +303,10 @@ fn progress_span(diff: &TodoDiff) -> Span<'static> {
 fn header_line(diff: &TodoDiff, width: u16) -> Line<'static> {
     let spans = vec![
         Span::styled("  ↳ ", Style::default().fg(dim_color())),
-        Span::styled(summary_text(diff), Style::default().fg(system_message_color())),
+        Span::styled(
+            summary_text(diff),
+            Style::default().fg(system_message_color()),
+        ),
         progress_span(diff),
     ];
     super::truncate_line_with_ellipsis_to_width(&Line::from(spans), width as usize)

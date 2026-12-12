@@ -115,20 +115,14 @@ pub(super) fn render_kv_cache_rates_line(cache: &CacheHitInfo) -> Line<'static> 
     };
     let mut spans = Vec::new();
     if let Some(last_pct) = last_pct {
-        spans.push(Span::styled(
-            "last ",
-            Style::default().fg(dim_color()),
-        ));
+        spans.push(Span::styled("last ", Style::default().fg(dim_color())));
         spans.push(Span::styled(
             format!("{}%", last_pct),
             Style::default().fg(color).bold(),
         ));
         spans.push(Span::styled(" · ", Style::default().fg(border_color())));
     }
-    spans.push(Span::styled(
-        "session ",
-        Style::default().fg(dim_color()),
-    ));
+    spans.push(Span::styled("session ", Style::default().fg(dim_color())));
     spans.push(Span::styled(
         format!("{}%", lifetime_pct),
         Style::default().fg(color).bold(),
@@ -158,10 +152,7 @@ pub(super) fn render_kv_cache_summary_line(cache: &CacheHitInfo) -> Line<'static
     )];
 
     if let Some(warm_pct) = warm_pct {
-        spans.push(Span::styled(
-            "yield ",
-            Style::default().fg(dim_color()),
-        ));
+        spans.push(Span::styled("yield ", Style::default().fg(dim_color())));
         spans.push(Span::styled(
             format!("{}%", warm_pct),
             Style::default().fg(color).bold(),
@@ -175,10 +166,7 @@ pub(super) fn render_kv_cache_summary_line(cache: &CacheHitInfo) -> Line<'static
 
     if let Some(last_pct) = last_pct {
         spans.push(Span::styled(" · ", Style::default().fg(border_color())));
-        spans.push(Span::styled(
-            "last ",
-            Style::default().fg(dim_color()),
-        ));
+        spans.push(Span::styled("last ", Style::default().fg(dim_color())));
         spans.push(Span::styled(
             format!("{}%", last_pct),
             Style::default().fg(color).bold(),
@@ -186,10 +174,7 @@ pub(super) fn render_kv_cache_summary_line(cache: &CacheHitInfo) -> Line<'static
     }
 
     spans.push(Span::styled(" · ", Style::default().fg(border_color())));
-    spans.push(Span::styled(
-        "session ",
-        Style::default().fg(dim_color()),
-    ));
+    spans.push(Span::styled("session ", Style::default().fg(dim_color())));
     spans.push(Span::styled(
         format!("{}%", lifetime_pct),
         Style::default().fg(color).bold(),

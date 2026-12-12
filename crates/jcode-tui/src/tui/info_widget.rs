@@ -38,16 +38,16 @@ mod usage_render;
 use super::info_widget_overview::{InfoPageKind, compute_page_layout};
 use super::workspace_map::VisibleWorkspaceRow;
 use crate::ambient::AmbientStatus;
-use jcode_tui_style::theme::{
-    accent_color, asap_color, border_color, dim_color, error_color, info_color, success_color,
-    system_message_color, user_bg, warning_color,
-};
 pub use crate::memory_types::{
     InjectedMemoryItem, MemoryActivity, MemoryEvent, MemoryEventKind, MemoryState, PipelineState,
     StepResult, StepStatus,
 };
 use crate::prompt::ContextInfo;
 use crate::protocol::SwarmMemberStatus;
+use jcode_tui_style::theme::{
+    accent_color, asap_color, border_color, dim_color, error_color, info_color, success_color,
+    system_message_color, user_bg, warning_color,
+};
 use memory_render::{render_memory_compact, render_memory_expanded, render_memory_widget};
 use ratatui::{
     prelude::*,
@@ -1884,12 +1884,8 @@ fn render_ambient_widget(data: &InfoWidgetData, inner: Rect) -> Framed {
     // Status line with icon
     let (icon, status_text, status_color) = match &info.status {
         AmbientStatus::Idle => ("○", "Idle".to_string(), dim_color()),
-        AmbientStatus::Running { detail } => {
-            ("●", format!("Running: {}", detail), success_color())
-        }
-        AmbientStatus::Scheduled { .. } => {
-            ("◐", "Waiting for next run".to_string(), info_color())
-        }
+        AmbientStatus::Running { detail } => ("●", format!("Running: {}", detail), success_color()),
+        AmbientStatus::Scheduled { .. } => ("◐", "Waiting for next run".to_string(), info_color()),
         AmbientStatus::Paused { reason } => (
             "⏸",
             format!(
@@ -1898,18 +1894,19 @@ fn render_ambient_widget(data: &InfoWidgetData, inner: Rect) -> Framed {
             ),
             warning_color(),
         ),
-        AmbientStatus::Disabled if info.reminder_count > 0 => (
-            "⏰",
-            "Scheduled tasks active".to_string(),
-            info_color(),
-        ),
+        AmbientStatus::Disabled if info.reminder_count > 0 => {
+            ("⏰", "Scheduled tasks active".to_string(), info_color())
+        }
         AmbientStatus::Disabled => ("○", "Not running".to_string(), dim),
     };
 
     // Status is the headline: it lives on the top border.
     let title = Line::from(vec![
         Span::styled(format!("{} ", icon), Style::default().fg(status_color)),
-        Span::styled(status_text, Style::default().fg(system_message_color()).bold()),
+        Span::styled(
+            status_text,
+            Style::default().fg(system_message_color()).bold(),
+        ),
     ]);
 
     // Scheduled tasks count
@@ -2195,9 +2192,7 @@ fn format_event_for_expanded(
             clip(&format!("{} found for '{}'", count, query), max_width),
             info_color(),
         ),
-        MemoryEventKind::ToolForgot { id } => {
-            ("🗑\u{fe0f}", clip(id, max_width), warning_color())
-        }
+        MemoryEventKind::ToolForgot { id } => ("🗑\u{fe0f}", clip(id, max_width), warning_color()),
         MemoryEventKind::ToolTagged { id, tags } => (
             "🏷\u{fe0f}",
             clip(&format!("{} +{}", id, tags), max_width),
@@ -2208,9 +2203,7 @@ fn format_event_for_expanded(
             clip(&format!("{} → {}", from, to), max_width),
             accent_color(),
         ),
-        MemoryEventKind::ToolListed { count } => {
-            ("📋", format!("{} memories", count), dim_color())
-        }
+        MemoryEventKind::ToolListed { count } => ("📋", format!("{} memories", count), dim_color()),
         _ => ("·", String::new(), border_color()),
     }
 }

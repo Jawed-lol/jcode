@@ -189,10 +189,7 @@ fn render_swarm_stats_line(info: &SwarmInfo) -> Line<'static> {
 fn render_swarm_name_line(name: &str, max_name_len: usize) -> Line<'static> {
     Line::from(vec![
         Span::styled("  · ", Style::default().fg(border_color())),
-        Span::styled(
-            clip(name, max_name_len),
-            Style::default().fg(dim_color()),
-        ),
+        Span::styled(clip(name, max_name_len), Style::default().fg(dim_color())),
     ])
 }
 

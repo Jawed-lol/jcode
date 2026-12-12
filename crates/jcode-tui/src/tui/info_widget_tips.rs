@@ -108,12 +108,7 @@ pub(super) fn render_tips_widget(inner: Rect) -> super::frame::Framed {
 
     let lines: Vec<Line<'static>> = wrapped
         .into_iter()
-        .map(|line_text| {
-            Line::from(Span::styled(
-                line_text,
-                Style::default().fg(dim_color()),
-            ))
-        })
+        .map(|line_text| Line::from(Span::styled(line_text, Style::default().fg(dim_color()))))
         .collect();
 
     super::frame::Framed::body(lines)
