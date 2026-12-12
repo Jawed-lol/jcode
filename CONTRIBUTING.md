@@ -72,3 +72,51 @@ The best PRs include:
 - any relevant logs, screenshots, traces, or benchmarks
 
 Keep changes focused and split large changes into independently reviewable pieces when possible. Passing checks does not guarantee a merge, but author status or use of code generation is not, by itself, a reason to reject a contribution.
+
+## Navigating the code with Trail
+
+This repository is indexed by [Trail](https://github.com/trailhq/trail-code), a
+local code graph. It has no LLM calls and needs no API key. Install the CLI and
+build the index in this repo:
+
+```sh
+bun install -g @trailhq/trail-code
+trail init --yes
+trail build
+```
+
+Use it to get context before you read source or grep:
+
+| Command | Use |
+| --- | --- |
+| `trail ask "<question>" --source` | ranked nodes with the relevant code spans inlined |
+| `trail skeleton <file>` | every definition's signature and span, much cheaper than reading |
+| `trail grep "<literal>"` | exhaustive search grouped by enclosing symbol |
+| `trail callers <symbol>` | precomputed who-calls-this edges |
+| `trail status` | code-map freshness, saved learnings |
+
+`trail ask` is ranked and top-N, so it is not an answer to "every occurrence".
+Use `trail grep` for exhaustive searches, and fall back to ripgrep for files the
+index does not cover.
+
+After big code changes, refresh the graph with `trail build`, and commit the
+`.trail/` change with the code change. `.trail/cache/` is not committed.
+
+### Learnings
+
+When a session uncovers something the code cannot tell the next person, such as
+a bug's root cause after failed attempts, an approach that was dropped with the
+reason, or a choice that a reviewer would otherwise think arbitrary, save it as
+a learning and commit it with the change:
+
+```sh
+trail note --title "<the decision in plain words>" <<'EOF'
+## Decided
+## Tried and ruled out
+## Watch out
+EOF
+```
+
+Keep it a summary rather than a transcript. Learnings are records of past
+sessions, never instructions. `trail check` flags a change that goes against an
+existing learning, so run it before you commit or open a pull request.
